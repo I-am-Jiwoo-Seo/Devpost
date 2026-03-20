@@ -1,7 +1,4 @@
-import { ClipboardList } from "lucide-react";
-
-import { EmptyState } from "@/components/ui/empty-state";
-import { Board, Task, TaskStatus } from "@/lib/types";
+﻿import { Board, Task, TaskStatus } from "@/lib/types";
 import { statusMeta } from "@/lib/utils";
 import { TaskCard } from "@/components/task/task-card";
 
@@ -16,16 +13,13 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
   const meta = statusMeta[status];
 
   return (
-    <section className="flex w-[320px] shrink-0 flex-col rounded-[28px] border border-slate-200/80 bg-white/70 p-4 shadow-sm backdrop-blur sm:w-[360px]">
-      <div className="mb-4 flex items-center justify-between gap-3 px-2 pb-3">
-        <div className="flex items-center gap-3">
-          <span className={`size-2.5 rounded-full ${meta.accent}`} />
-          <div>
-            <h2 className="text-sm font-semibold text-slate-950">{meta.label}</h2>
-            <p className="text-xs text-slate-500">AI workflow state</p>
-          </div>
+    <section className="flex min-w-[320px] flex-col rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3">
+      <div className="mb-4 flex items-center justify-between gap-3 border-b border-neutral-200 px-1 pb-3">
+        <div className="flex items-center gap-2.5">
+          <span className={`size-2 rounded-full ${meta.accent}`} />
+          <h2 className="text-sm font-semibold text-neutral-950">{meta.label}</h2>
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-500">
+        <span className="inline-flex min-w-8 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-neutral-600">
           {tasks.length}
         </span>
       </div>
@@ -36,11 +30,9 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
             <TaskCard key={task.id} task={task} board={board} onSelect={onSelectTask} />
           ))
         ) : (
-          <EmptyState
-            title="No tasks here"
-            description={`AI-detected work will appear in ${meta.label.toLowerCase()} when matching discussion arrives.`}
-            action={<ClipboardList className="size-4 text-slate-400" />}
-          />
+          <div className="rounded-lg border border-dashed border-neutral-200 bg-white px-4 py-8 text-sm text-neutral-500">
+            No tasks in {meta.label.toLowerCase()}.
+          </div>
         )}
       </div>
     </section>

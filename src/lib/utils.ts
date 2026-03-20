@@ -1,4 +1,4 @@
-import { clsx, type ClassValue } from "clsx";
+﻿import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 import { Priority, TaskStatus, TaskType } from "@/lib/types";
@@ -16,25 +16,15 @@ export const statusMeta: Record<
     tone: "border-slate-200 bg-white/90 text-slate-700",
     accent: "bg-slate-500",
   },
-  waiting_for_approval: {
+  waiting: {
     label: "Waiting for Approval",
     tone: "border-amber-200 bg-amber-50 text-amber-900",
     accent: "bg-amber-500",
-  },
-  ready: {
-    label: "Ready",
-    tone: "border-sky-200 bg-sky-50 text-sky-900",
-    accent: "bg-sky-500",
   },
   in_execution: {
     label: "In Execution",
     tone: "border-indigo-200 bg-indigo-50 text-indigo-900",
     accent: "bg-indigo-500",
-  },
-  completed: {
-    label: "Completed",
-    tone: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    accent: "bg-emerald-500",
   },
 };
 

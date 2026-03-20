@@ -1,9 +1,4 @@
-export type TaskStatus =
-  | "detected"
-  | "waiting_for_approval"
-  | "ready"
-  | "in_execution"
-  | "completed";
+﻿export type TaskStatus = "detected" | "waiting" | "in_execution";
 
 export type TaskType = "bug" | "task" | "deadline" | "decision" | "idea";
 
@@ -81,6 +76,7 @@ export interface Task {
   assigneeId?: string;
   dueDate?: string;
   latestUpdate: string;
+  executionStatus?: string;
   aiReasoning: string;
   whyItMatters: string;
   sourceChannelIds: string[];
@@ -119,9 +115,11 @@ export interface Board {
   id: string;
   name: string;
   subtitle: string;
+  aiSummary: string;
   serverIcon: string;
   category: string;
   lastSyncedAt: string;
+  lastMessageAt: string;
   channels: Channel[];
   members: TeamMember[];
   tasks: Task[];
@@ -132,9 +130,6 @@ export interface BoardStats {
   totalTasks: number;
   detected: number;
   waitingForApproval: number;
-  ready: number;
   inExecution: number;
-  completed: number;
-  completedThisWeek: number;
   aiSuggestionsPending: number;
 }

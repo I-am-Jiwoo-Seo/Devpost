@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Activity, Play, Search, ShieldCheck } from "lucide-react";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Board } from "@/lib/types";
-import { getBoardStats } from "@/lib/mock-data";
+import { getBoardStats, isBoardActive } from "@/lib/mock-data";
 
 const filters = [
   { id: "all", label: "All" },
@@ -30,7 +30,9 @@ export function BoardsHub({ boards }: BoardsHubProps) {
     const stats = getBoardStats(board);
     const haystack = [
       board.name,
+      board.aiSummary,
       board.subtitle,
+      ...board.members.map((member) => member.name),
       ...board.channels.map((channel) => channel.name),
     ]
       .join(" ")
@@ -42,7 +44,7 @@ export function BoardsHub({ boards }: BoardsHubProps) {
       filter === "all"
         ? true
         : filter === "active"
-          ? stats.totalTasks > 0
+          ? isBoardActive(board)
           : filter === "needs_approval"
             ? stats.waitingForApproval > 0
             : stats.inExecution > 0;
@@ -51,18 +53,18 @@ export function BoardsHub({ boards }: BoardsHubProps) {
   });
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-8 pb-10">
       <PageHeader
         eyebrow="Board Hub"
-        title="Discord workspaces, organized as AI boards"
-        description="Each board maps to one Discord server. Selected channels inform this board, while AI-detected work moves through approval-aware execution states."
+        title="Choose a Discord workspace"
+        description="A cleaner overview of each server, with AI-detected work, approval pressure, and recent team activity visible at a glance."
         actions={
           <>
-            <Button variant="outline" className="rounded-xl border-slate-200 bg-white/80 px-4">
+            <Button variant="outline" className="rounded-xl border-slate-200 bg-white/70 px-4">
               <ShieldCheck className="size-4" />
               Review approvals
             </Button>
-            <Button className="rounded-xl px-4">
+            <Button variant="outline" className="rounded-xl border-slate-200 bg-white/70 px-4">
               <Play className="size-4" />
               Analyze boards
             </Button>
@@ -70,42 +72,40 @@ export function BoardsHub({ boards }: BoardsHubProps) {
         }
       />
 
-      <div className="rounded-[28px] border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative max-w-xl flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by server, channel, or project context"
-              className="pl-11"
-            />
-          </div>
+      <div className="flex flex-col gap-4 rounded-[28px] border border-white/70 bg-white/55 p-4 shadow-sm backdrop-blur sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative max-w-xl flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search servers, members, or AI summaries"
+            className="border-white bg-white/85 pl-11"
+          />
+        </div>
 
-          <div className="flex flex-wrap gap-2">
-            {filters.map((item) => {
-              const active = item.id === filter;
+        <div className="flex flex-wrap gap-2">
+          {filters.map((item) => {
+            const active = item.id === filter;
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFilter(item.id)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
-                    active
-                      ? "border-slate-950 bg-slate-950 text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFilter(item.id)}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  active
+                    ? "bg-slate-950 text-white shadow-sm"
+                    : "bg-white/70 text-slate-500 hover:bg-white hover:text-slate-950"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[repeat(3,minmax(0,1fr))]">
+      <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
         {filteredBoards.length ? (
           <>
             {filteredBoards.map((board) => (
@@ -114,15 +114,19 @@ export function BoardsHub({ boards }: BoardsHubProps) {
             <CreateBoardCard />
           </>
         ) : (
-          <div className="xl:col-span-3">
+          <div className="md:col-span-2 2xl:col-span-3">
             <EmptyState
               title="No boards match this view"
-              description="Try a broader search or switch filters to see more Discord workspaces with AI-detected work in flight."
+              description="Try a broader search or switch filters to bring more workspaces back into view."
               action={
-                <Button variant="outline" className="rounded-xl" onClick={() => {
-                  setQuery("");
-                  setFilter("all");
-                }}>
+                <Button
+                  variant="outline"
+                  className="rounded-xl"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("all");
+                  }}
+                >
                   <Activity className="size-4" />
                   Reset filters
                 </Button>

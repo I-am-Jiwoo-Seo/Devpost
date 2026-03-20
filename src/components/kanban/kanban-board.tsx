@@ -1,4 +1,4 @@
-import { KanbanColumn } from "@/components/kanban/kanban-column";
+﻿import { KanbanColumn } from "@/components/kanban/kanban-column";
 import { getTasksByStatus, taskStatusOrder } from "@/lib/mock-data";
 import { Board, Task } from "@/lib/types";
 
@@ -12,7 +12,7 @@ export function KanbanBoard({ board, onSelectTask }: KanbanBoardProps) {
 
   return (
     <div className="overflow-x-auto pb-4">
-      <div className="flex min-w-max gap-4">
+      <div className="grid min-w-[1020px] grid-cols-3 items-start gap-5">
         {taskStatusOrder.map((status) => (
           <KanbanColumn
             key={status}

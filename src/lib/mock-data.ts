@@ -1,4 +1,4 @@
-import {
+﻿import {
   Board,
   BoardStats,
   Priority,
@@ -9,7 +9,6 @@ import {
   TimelineEvent,
 } from "@/lib/types";
 
-const REFERENCE_DATE = new Date("2026-03-20T12:00:00.000Z");
 
 const createAction = (
   id: string,
@@ -71,10 +70,8 @@ const createTask = (task: Task): Task => ({
 
 export const taskStatusOrder: TaskStatus[] = [
   "detected",
-  "waiting_for_approval",
-  "ready",
+  "waiting",
   "in_execution",
-  "completed",
 ];
 
 const boards: Board[] = [];
@@ -87,6 +84,9 @@ boards.push({
   serverIcon: "AE",
   category: "Hackathon",
   lastSyncedAt: "2026-03-20T10:22:00.000Z",
+  aiSummary:
+    "AI tracks demo risks, scope cuts, and sponsor-facing updates across the hackathon workspace.",
+  lastMessageAt: "2026-03-20T10:12:00.000Z",
   channels: [
     {
       id: "ae-general",
@@ -232,7 +232,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Confirm scope cut for Civic login from the final demo",
       type: "decision",
-      status: "waiting_for_approval",
+      status: "waiting",
       priority: "high",
       confidence: 0.91,
       latestUpdate:
@@ -249,7 +249,7 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-20T07:42:00.000Z",
           content:
-            "For MVP I’m fine shipping without Civic login if it saves us time for the task drawer and execution support states.",
+            "For MVP I?셫 fine shipping without Civic login if it saves us time for the task drawer and execution support states.",
           highlights: ["shipping without Civic login", "MVP"],
         },
         {
@@ -258,7 +258,7 @@ boards.push({
           userName: "Isaac Chen",
           timestamp: "2026-03-20T07:55:00.000Z",
           content:
-            "Authentication UI keeps pulling time away from the real hero page. I’d rather polish the board and traceability flow.",
+            "Authentication UI keeps pulling time away from the real hero page. I?셝 rather polish the board and traceability flow.",
           highlights: ["real hero page", "traceability flow"],
         },
         {
@@ -303,7 +303,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Draft sponsor update for the 11:30 checkpoint",
       type: "task",
-      status: "waiting_for_approval",
+      status: "waiting",
       priority: "medium",
       confidence: 0.77,
       latestUpdate:
@@ -329,7 +329,7 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-20T08:22:00.000Z",
           content:
-            "Let’s keep the sponsor message tight and avoid mentioning any integrations we intentionally deferred.",
+            "Let?셲 keep the sponsor message tight and avoid mentioning any integrations we intentionally deferred.",
           highlights: ["avoid mentioning any integrations we intentionally deferred"],
         },
       ],
@@ -365,7 +365,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Produce landing-page checklist for the judging flow",
       type: "task",
-      status: "ready",
+      status: "in_execution",
       priority: "high",
       confidence: 0.86,
       assigneeId: "isaac",
@@ -405,7 +405,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-19T21:33:00.000Z",
           content:
-            "Please keep source-message traceability visible above the fold or it won’t read as trustworthy.",
+            "Please keep source-message traceability visible above the fold or it won?셳 read as trustworthy.",
           highlights: ["source-message traceability visible"],
         },
       ],
@@ -427,7 +427,7 @@ boards.push({
         createTimelineEvent(
           "ae-task-4-event-3",
           "2026-03-20T07:22:00.000Z",
-          "Moved to ready",
+          "Execution started",
           "Task is structured enough to start without further approval.",
           "Altermind AI"
         ),
@@ -448,7 +448,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Fix stale progress state in the demo timer card",
       type: "bug",
-      status: "ready",
+      status: "in_execution",
       priority: "critical",
       confidence: 0.89,
       assigneeId: "isaac",
@@ -490,7 +490,7 @@ boards.push({
         createTimelineEvent(
           "ae-task-5-event-2",
           "2026-03-20T08:49:00.000Z",
-          "Moved to ready",
+          "Execution started",
           "The task was prioritized for immediate work before the next rehearsal.",
           "Altermind AI"
         ),
@@ -517,6 +517,7 @@ boards.push({
       assigneeId: "nora",
       latestUpdate:
         "Owner is consolidating the story arc around detection, approval, and execution support.",
+      executionStatus: "Draft narrative prepared and awaiting final review",
       aiReasoning:
         "Discussion is converging on a stable narrative, and the source material is already grounded in channel updates.",
       whyItMatters:
@@ -543,7 +544,7 @@ boards.push({
           userName: "Marcus Bell",
           timestamp: "2026-03-20T07:04:00.000Z",
           content:
-            "Please keep it under 90 seconds or we’ll crowd out the live board interaction.",
+            "Please keep it under 90 seconds or we?셪l crowd out the live board interaction.",
           highlights: ["under 90 seconds"],
         },
         {
@@ -608,6 +609,7 @@ boards.push({
       assigneeId: "marcus",
       latestUpdate:
         "AI suggested turning repeated availability chatter into a structured rota.",
+      executionStatus: "Coverage rota drafted and being confirmed with the team",
       aiReasoning:
         "Availability fragments are spread across several messages, but there is enough signal to structure them into an actionable rota.",
       whyItMatters:
@@ -665,7 +667,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Summarize mentor feedback into an action list",
       type: "idea",
-      status: "completed",
+      status: "in_execution",
       priority: "medium",
       confidence: 0.81,
       assigneeId: "priya",
@@ -683,7 +685,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-19T18:04:00.000Z",
           content:
-            "Mentor notes are scattered between DM screenshots and thread replies. I’ll pull the repeated themes into one list.",
+            "Mentor notes are scattered between DM screenshots and thread replies. I?셪l pull the repeated themes into one list.",
           highlights: ["pull the repeated themes into one list"],
         },
         {
@@ -714,7 +716,7 @@ boards.push({
         createTimelineEvent(
           "ae-task-8-event-3",
           "2026-03-19T19:02:00.000Z",
-          "Completed",
+          "Execution started",
           "Action digest posted back into the project channels.",
           "Priya Rao"
         ),
@@ -735,7 +737,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Lock the final deck order for rehearsal",
       type: "deadline",
-      status: "completed",
+      status: "in_execution",
       priority: "high",
       confidence: 0.88,
       assigneeId: "nora",
@@ -753,8 +755,8 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-19T20:02:00.000Z",
           content:
-            "We keep changing slide order whenever someone updates the product copy. Let’s lock it tonight before rehearsal.",
-          highlights: ["Let’s lock it tonight before rehearsal"],
+            "We keep changing slide order whenever someone updates the product copy. Let?셲 lock it tonight before rehearsal.",
+          highlights: ["Let?셲 lock it tonight before rehearsal"],
         },
         {
           id: "ae-task-9-msg-2",
@@ -777,7 +779,7 @@ boards.push({
         createTimelineEvent(
           "ae-task-9-event-2",
           "2026-03-19T20:42:00.000Z",
-          "Completed",
+          "Execution started",
           "Deck order was locked and shared back to the team.",
           "Nora Patel"
         ),
@@ -815,7 +817,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-20T09:20:00.000Z",
           content:
-            "I’m seeing persona memory behave differently between the local branch and the hosted demo route.",
+            "I?셫 seeing persona memory behave differently between the local branch and the hosted demo route.",
           highlights: [
             "behave differently between the local branch and the hosted demo route",
           ],
@@ -950,6 +952,9 @@ boards.push({
   serverIcon: "SG",
   category: "University",
   lastSyncedAt: "2026-03-20T09:45:00.000Z",
+  aiSummary:
+    "Surfaces academic delivery work from sprint chat, supervisor feedback, and standup blockers.",
+  lastMessageAt: "2026-03-18T16:20:00.000Z",
   channels: [
     {
       id: "seg-general",
@@ -1016,7 +1021,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Resolve mismatch between supervisor feedback and sprint scope",
       type: "decision",
-      status: "waiting_for_approval",
+      status: "waiting",
       priority: "high",
       confidence: 0.88,
       latestUpdate:
@@ -1071,7 +1076,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Triage broken mobile layout on the progress page",
       type: "bug",
-      status: "ready",
+      status: "in_execution",
       priority: "high",
       confidence: 0.84,
       assigneeId: "zoe",
@@ -1125,6 +1130,7 @@ boards.push({
       assigneeId: "aarav",
       latestUpdate:
         "A summary draft is being compiled from standups and completed items.",
+      executionStatus: "Weekly recap draft prepared and waiting for final edits",
       aiReasoning:
         "The team repeatedly references sending a recap but has not centralized the relevant details.",
       whyItMatters:
@@ -1204,7 +1210,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Complete API error logging pass",
       type: "task",
-      status: "completed",
+      status: "in_execution",
       priority: "medium",
       confidence: 0.8,
       assigneeId: "harry",
@@ -1222,7 +1228,7 @@ boards.push({
           userName: "Harry Lewis",
           timestamp: "2026-03-18T18:42:00.000Z",
           content:
-            "I’ve added structured error logging around the submission handler and confirmed the missing cases are covered.",
+            "I?셶e added structured error logging around the submission handler and confirmed the missing cases are covered.",
           highlights: ["structured error logging"],
         },
       ],
@@ -1230,7 +1236,7 @@ boards.push({
         createTimelineEvent(
           "seg-task-5-event-1",
           "2026-03-18T18:44:00.000Z",
-          "Completed",
+          "Execution started",
           "API logging improvements landed and were marked done.",
           "Harry Lewis"
         ),
@@ -1358,6 +1364,9 @@ boards.push({
   serverIcon: "DS",
   category: "Coursework",
   lastSyncedAt: "2026-03-20T08:58:00.000Z",
+  aiSummary:
+    "Turns experiment discussion and report deadlines into approval-aware coursework workstreams.",
+  lastMessageAt: "2026-03-10T12:15:00.000Z",
   channels: [
     {
       id: "ds-general",
@@ -1417,7 +1426,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Turn evaluation comments into a writing checklist",
       type: "task",
-      status: "ready",
+      status: "in_execution",
       priority: "high",
       confidence: 0.87,
       assigneeId: "leo",
@@ -1467,7 +1476,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Approve final experiment set before overnight runs",
       type: "decision",
-      status: "waiting_for_approval",
+      status: "waiting",
       priority: "high",
       confidence: 0.9,
       latestUpdate:
@@ -1557,6 +1566,7 @@ boards.push({
       assigneeId: "maya",
       latestUpdate:
         "Metric drift is being documented before the next modeling pass.",
+      executionStatus: "Notes in progress for the validation-metrics summary",
       aiReasoning:
         "The issue needs interpretation more than a direct code fix, but the discussion has enough evidence to start a structured summary.",
       whyItMatters:
@@ -1590,7 +1600,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Complete appendix figure captions",
       type: "task",
-      status: "completed",
+      status: "in_execution",
       priority: "low",
       confidence: 0.78,
       assigneeId: "leo",
@@ -1608,7 +1618,7 @@ boards.push({
           userName: "Leo Martins",
           timestamp: "2026-03-19T15:02:00.000Z",
           content:
-            "I’ve finished the appendix captions and aligned them with the figure numbering in the main text.",
+            "I?셶e finished the appendix captions and aligned them with the figure numbering in the main text.",
           highlights: ["finished the appendix captions"],
         },
       ],
@@ -1616,7 +1626,7 @@ boards.push({
         createTimelineEvent(
           "ds-task-5-event-1",
           "2026-03-19T15:05:00.000Z",
-          "Completed",
+          "Execution started",
           "Appendix caption pass closed successfully.",
           "Leo Martins"
         ),
@@ -1698,28 +1708,13 @@ boards.push({
   },
 });
 
-const daysBetween = (from: Date, to: Date) =>
-  Math.floor((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-
-const isCompletedWithinWeek = (task: Task) => {
-  if (task.status !== "completed") {
-    return false;
-  }
-
-  const latestEvent = task.timeline[task.timeline.length - 1];
-
-  if (!latestEvent) {
-    return false;
-  }
-
-  const delta = daysBetween(new Date(latestEvent.timestamp), REFERENCE_DATE);
-  return delta >= 0 && delta <= 7;
-};
-
 export const getBoards = () => boards;
 
 export const getBoardById = (boardId: string) =>
   boards.find((board) => board.id === boardId);
+
+export const isBoardActive = (board: Board) =>
+  Date.now() - new Date(board.lastMessageAt).getTime() <= 1000 * 60 * 60 * 24 * 7;
 
 export const getBoardStats = (board: Board): BoardStats =>
   board.tasks.reduce<BoardStats>(
@@ -1731,20 +1726,11 @@ export const getBoardStats = (board: Board): BoardStats =>
         case "detected":
           accumulator.detected += 1;
           break;
-        case "waiting_for_approval":
+        case "waiting":
           accumulator.waitingForApproval += 1;
-          break;
-        case "ready":
-          accumulator.ready += 1;
           break;
         case "in_execution":
           accumulator.inExecution += 1;
-          break;
-        case "completed":
-          accumulator.completed += 1;
-          if (isCompletedWithinWeek(task)) {
-            accumulator.completedThisWeek += 1;
-          }
           break;
       }
 
@@ -1754,10 +1740,7 @@ export const getBoardStats = (board: Board): BoardStats =>
       totalTasks: 0,
       detected: 0,
       waitingForApproval: 0,
-      ready: 0,
       inExecution: 0,
-      completed: 0,
-      completedThisWeek: 0,
       aiSuggestionsPending: 0,
     }
   );
@@ -1770,15 +1753,12 @@ export const getTasksByStatus = (board: Board) =>
     },
     {
       detected: [],
-      waiting_for_approval: [],
-      ready: [],
+      waiting: [],
       in_execution: [],
-      completed: [],
     }
   );
 
-export const getSelectedChannels = (board: Board) =>
-  board.channels.filter((channel) => channel.isSelected);
+export const getSelectedChannels = (board: Board) =>board.channels.filter((channel) => channel.isSelected);
 
 export const getTeamMember = (board: Board, memberId?: string) =>
   board.members.find((member) => member.id === memberId);
@@ -1799,3 +1779,15 @@ export const getTaskTypeCount = (
       task.type === taskType &&
       (taskPriority ? task.priority === taskPriority : true)
   ).length;
+
+
+
+
+
+
+
+
+
+
+
+
