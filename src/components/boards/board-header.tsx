@@ -25,7 +25,7 @@ export function BoardHeader({ boardId, title, description }: BoardHeaderProps) {
       title={title}
       description={description}
       actions={
-        <>
+        <div className="flex w-full flex-wrap justify-end gap-3 lg:w-auto">
           <Button asChild variant="outline" className="rounded-xl border-slate-200 bg-white/70 px-4">
             <Link href={`/boards/${boardId}/context`}>
               <Settings2 className="size-4" />
@@ -48,7 +48,7 @@ export function BoardHeader({ boardId, title, description }: BoardHeaderProps) {
             <Play className="size-4" />
             Analyze
           </Button>
-        </>
+        </div>
       }
     />
   );
