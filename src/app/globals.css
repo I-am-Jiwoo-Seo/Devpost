@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -122,9 +122,23 @@
   }
 
   body {
-    @apply min-h-full bg-background text-foreground;
-    background-image: radial-gradient(circle at top left, rgba(125, 163, 255, 0.08), transparent 28%), linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(241, 245, 249, 0.92));
+    @apply min-h-full text-foreground;
+    position: relative;
+    background: transparent;
     text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: transparent;
+    background-image: url("/website_bg.png");
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: cover;
+    z-index: -1;
+    pointer-events: none;
   }
 
   ::selection {
