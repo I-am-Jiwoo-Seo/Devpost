@@ -11,6 +11,10 @@ interface BoardCardProps {
   board: Board;
 }
 
+interface CreateBoardCardProps {
+  onCreate?: () => void;
+}
+
 type InsightTone = "informational" | "actionable";
 
 function AvatarStack({ board }: { board: Board }) {
@@ -222,30 +226,20 @@ export function BoardCard({ board }: BoardCardProps) {
   );
 }
 
-export function CreateBoardCard() {
+export function CreateBoardCard({ onCreate }: CreateBoardCardProps) {
   return (
-    <Card className="group flex h-full flex-col justify-between rounded-[30px] border-2 border-dashed border-slate-200 bg-slate-50/75 p-7 transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:bg-white/80 hover:shadow-[0_18px_40px_rgba(15,23,42,0.06)]">
-      <div className="space-y-5">
-        <div className="flex size-14 items-center justify-center rounded-[22px] border border-slate-200 bg-white text-slate-500 shadow-sm transition group-hover:border-slate-300 group-hover:text-slate-900">
-          <Plus className="size-5" />
-        </div>
-        <div className="space-y-2">
-          <p className="text-xl font-semibold tracking-tight text-slate-950">Create new board</p>
-          <p className="max-w-sm text-sm leading-7 text-slate-500">
-            Add another Discord workspace and shape its AI context when you are ready to expand the hub.
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-8 space-y-4">
-        <p className="text-sm text-slate-400">
-          Mock setup only. Edit board content in <code className="rounded bg-white px-1.5 py-0.5 text-[13px] text-slate-500">src/lib/mock-data.ts</code>.
-        </p>
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition group-hover:text-slate-950">
-          <span>Create board</span>
-          <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-        </div>
-      </div>
-    </Card>
+    <button
+      type="button"
+      aria-label="Create new board"
+      title="Create board"
+      onClick={onCreate}
+      className="group block h-fit w-full cursor-pointer self-start"
+    >
+      <Card className="flex h-[60px] w-full items-center justify-center rounded-[24px] border-2 border-dashed border-slate-300 bg-white/65 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-sky-400 hover:shadow-[0_16px_32px_rgba(59,130,246,0.10)]">
+        <Plus className="size-10 text-slate-400 transition-colors duration-200 group-hover:text-sky-500" />
+      </Card>
+    </button>
   );
 }
+
+

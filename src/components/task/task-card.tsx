@@ -37,13 +37,13 @@ function getMinimalPriorityStyle(priority: Priority) {
   if (priority === "medium") {
     return {
       label: "Medium",
-      className: "border-neutral-200 bg-neutral-100 text-neutral-700",
+      className: "border-sky-200 bg-sky-50 text-sky-700",
     };
   }
 
   return {
     label: "Low",
-    className: "border-neutral-200 bg-neutral-100 text-neutral-500",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
   };
 }
 
@@ -96,9 +96,7 @@ export function TaskCard({ board, task, onSelect }: TaskCardProps) {
         <div className="rounded-lg border border-neutral-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
           <h3 className="text-base font-semibold text-neutral-950">{task.title}</h3>
           {microcopy ? (
-            <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-500">
-              {microcopy}
-            </p>
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-500">{microcopy}</p>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <MinimalBadge>{taskTypeMeta[task.type].label}</MinimalBadge>
@@ -119,10 +117,10 @@ export function TaskCard({ board, task, onSelect }: TaskCardProps) {
     return (
       <div className="group space-y-3 rounded-lg border border-neutral-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
         <button type="button" onClick={() => onSelect(task)} className="w-full space-y-3 text-left">
-          <h3 className="text-base font-semibold text-neutral-900">{task.title}</h3>
-          {microcopy ? (
-            <p className="line-clamp-2 text-sm text-neutral-500">{microcopy}</p>
-          ) : null}
+          <h3 className="inline rounded-md bg-amber-100/55 px-2 py-1 text-base font-semibold leading-8 text-neutral-900">
+            {task.title}
+          </h3>
+          {microcopy ? <p className="line-clamp-2 text-sm text-neutral-500">{microcopy}</p> : null}
           <div className="flex flex-wrap gap-2">
             <MinimalBadge>{taskTypeMeta[task.type].label}</MinimalBadge>
             <MinimalBadge className={priority.className}>{priority.label}</MinimalBadge>
@@ -165,20 +163,14 @@ export function TaskCard({ board, task, onSelect }: TaskCardProps) {
     <button type="button" onClick={() => onSelect(task)} className="group w-full text-left">
       <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
         <h3 className="text-base font-semibold text-neutral-900">{task.title}</h3>
-        {microcopy ? (
-          <p className="line-clamp-2 text-sm text-neutral-500">{microcopy}</p>
-        ) : null}
+        {microcopy ? <p className="line-clamp-2 text-sm text-neutral-500">{microcopy}</p> : null}
         <div className="flex flex-wrap gap-2">
           <MinimalBadge>{taskTypeMeta[task.type].label}</MinimalBadge>
           <MinimalBadge className={priority.className}>{priority.label}</MinimalBadge>
         </div>
         <p className="line-clamp-2 text-sm text-neutral-700">{executionStatus}</p>
         <div className="flex items-center justify-between gap-3">
-          {assignee ? (
-            <p className="text-xs text-neutral-500">Assigned to {assignee.name}</p>
-          ) : (
-            <span />
-          )}
+          {assignee ? <p className="text-xs text-neutral-500">Assigned to {assignee.name}</p> : <span />}
           <ViewSourceAffordance />
         </div>
       </div>

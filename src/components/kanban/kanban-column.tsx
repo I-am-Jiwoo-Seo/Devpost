@@ -20,7 +20,7 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
       className={cn(
         "flex min-w-[320px] flex-col rounded-xl border p-3 transition-shadow",
         isApprovalStage
-          ? "border-amber-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_22px_48px_rgba(245,158,11,0.10)]"
+          ? "border-amber-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_22px_48px_rgba(245,158,11,0.10)]"
           : isExecutionStage
             ? "border-indigo-200/70 bg-indigo-50/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             : "border-slate-200/80 bg-slate-50/70 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"

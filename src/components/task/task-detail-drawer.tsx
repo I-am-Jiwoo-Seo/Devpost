@@ -1,13 +1,16 @@
 ﻿"use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bot, CalendarDays, ChevronDown, CircleCheckBig, Sparkles, X } from "lucide-react";
+import { Bot, CalendarDays, CircleCheckBig, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { NextMovesPanel } from "@/components/task/next-moves-panel";
 import { SourceMessageList } from "@/components/task/source-message-list";
+import { StageAccordionSection } from "@/components/task/stage-accordion-section";
 import { Timeline } from "@/components/task/timeline";
+import { DrawerLifecycleStage, WorkflowStepper } from "@/components/task/workflow-stepper";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getTeamMember } from "@/lib/mock-data";
 import { Artifact, Board, Task } from "@/lib/types";
 import { cn, formatConfidence, formatDate, priorityMeta, statusMeta, taskTypeMeta } from "@/lib/utils";
@@ -25,17 +28,8 @@ interface SectionIntroProps {
   description: string;
 }
 
-interface DisclosureSectionProps {
-  title: string;
-  description: string;
-  meta: string;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}
-
-type SectionKey = "reasoning" | "sources" | "timeline" | "nextMoves" | "outputs";
-type SectionState = Record<SectionKey, boolean>;
+type StageAccordionKey = DrawerLifecycleStage;
+type StageAccordionState = Record<StageAccordionKey, boolean>;
 
 function SectionIntro({ eyebrow, title, description }: SectionIntroProps) {
   return (
@@ -51,37 +45,16 @@ function SectionIntro({ eyebrow, title, description }: SectionIntroProps) {
   );
 }
 
-function DisclosureSection({ title, description, meta, open, onToggle, children }: DisclosureSectionProps) {
-  return (
-    <section className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex w-full items-start justify-between gap-4 rounded-3xl px-5 py-4 text-left transition hover:bg-slate-50/70"
-        aria-expanded={open}
-      >
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold tracking-tight text-slate-950">{title}</h3>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
-              {meta}
-            </span>
-          </div>
-          <p className="max-w-2xl text-sm leading-6 text-slate-500">{description}</p>
-        </div>
+function mapTaskStatusToLifecycle(status: Task["status"]): DrawerLifecycleStage {
+  if (status === "waiting") {
+    return "approval";
+  }
 
-        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 transition">
-          <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
-        </span>
-      </button>
+  if (status === "in_execution") {
+    return "executed";
+  }
 
-      {open ? (
-        <div className="animate-in fade-in-0 slide-in-from-top-1 px-5 pb-5 duration-200">
-          <div className="border-t border-slate-200/80 pt-4">{children}</div>
-        </div>
-      ) : null}
-    </section>
-  );
+  return "detected";
 }
 
 function formatDueDateLabel(dueDate?: string) {
@@ -113,49 +86,37 @@ function renderArtifactContent(output: Artifact): ReactNode {
   return <p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">{output.content}</p>;
 }
 
-function getInitialSections(status: Task["status"]): SectionState {
-  switch (status) {
-    case "detected":
-      return {
-        reasoning: true,
-        sources: true,
-        timeline: false,
-        nextMoves: true,
-        outputs: false,
-      };
-    case "waiting":
-      return {
-        reasoning: true,
-        sources: true,
-        timeline: false,
-        nextMoves: true,
-        outputs: false,
-      };
-    case "in_execution":
-      return {
-        reasoning: false,
-        sources: false,
-        timeline: true,
-        nextMoves: true,
-        outputs: true,
-      };
+function getDefaultExpandedStages(stage: DrawerLifecycleStage): StageAccordionState {
+  if (stage === "approval") {
+    return {
+      detected: false,
+      approval: true,
+      executed: false,
+    };
   }
+
+  if (stage === "executed") {
+    return {
+      detected: false,
+      approval: false,
+      executed: true,
+    };
+  }
+
+  return {
+    detected: true,
+    approval: false,
+    executed: false,
+  };
 }
 
-function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
+function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
   const assignee = getTeamMember(board, task.assigneeId);
   const confidenceValue = Math.round(task.confidence * 100);
-  const [sections, setSections] = useState<SectionState>(() => getInitialSections(task.status));
-
-  const toggleSection = (key: SectionKey) => {
-    setSections((current) => ({
-      ...current,
-      [key]: !current[key],
-    }));
-  };
+  const [sourceOpen, setSourceOpen] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
           eyebrow="Overview"
@@ -205,14 +166,13 @@ function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
         </div>
       </section>
 
-      <DisclosureSection
-        title="AI Reasoning"
-        description="Why Altermind surfaced this work item and why it matters right now."
-        meta="Reasoning + impact"
-        open={sections.reasoning}
-        onToggle={() => toggleSection("reasoning")}
-      >
-        <div className="space-y-3">
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <SectionIntro
+          eyebrow="AI Reasoning"
+          title="Why Altermind surfaced this work item"
+          description="Why this item appeared now, and what makes it important enough to warrant attention before the board moves on."
+        />
+        <div className="mt-4 space-y-3">
           <div className="rounded-3xl border border-violet-200 bg-violet-50/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center gap-2 text-sm font-semibold text-violet-800">
               <Bot className="size-4" />
@@ -228,60 +188,190 @@ function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
             <p className="mt-4 text-sm leading-7 text-slate-600">{task.whyItMatters}</p>
           </div>
         </div>
-      </DisclosureSection>
+      </section>
 
-      <DisclosureSection
+      <StageAccordionSection
         title="Source Messages"
-        description="Traceability back to the conversations that informed the detection, wording, and urgency of this work item."
+        subtitle="Traceability back to the conversations that informed the detection, wording, and urgency of this work item."
         meta={`${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
-        open={sections.sources}
-        onToggle={() => toggleSection("sources")}
+        open={sourceOpen}
+        onToggle={() => setSourceOpen((current) => !current)}
       >
         <SourceMessageList board={board} messages={task.sourceMessages} />
-      </DisclosureSection>
+      </StageAccordionSection>
+    </div>
+  );
+}
 
-      <DisclosureSection
-        title="Progress Timeline"
-        description="Detection, approvals, owner changes, and execution signals in one readable timeline."
-        meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"}`}
-        open={sections.timeline}
-        onToggle={() => toggleSection("timeline")}
-      >
-        <Timeline events={task.timeline} />
-      </DisclosureSection>
+function ApprovalStageContent({ task, showActions }: { task: Task; showActions: boolean }) {
+  return (
+    <div className="space-y-4">
+      {showActions ? (
+        <section className="rounded-3xl border border-amber-200/80 bg-amber-50/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <SectionIntro
+            eyebrow="Decision"
+            title="Approval required"
+            description="This item is waiting for a human decision before it can move into execution."
+          />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button className="rounded-xl border border-slate-950 bg-slate-950 px-4 text-white hover:bg-slate-900">
+              Approve
+            </Button>
+            <Button variant="outline" className="rounded-xl border-slate-200 bg-white px-4">
+              Reject
+            </Button>
+          </div>
+        </section>
+      ) : null}
 
-      <DisclosureSection
-        title="Next Moves"
-        description="Suggested follow-up options that can help move the task from evidence to action."
-        meta={`${task.nextMoves.length} ${task.nextMoves.length === 1 ? "action" : "actions"}`}
-        open={sections.nextMoves}
-        onToggle={() => toggleSection("nextMoves")}
-      >
-        <NextMovesPanel actions={task.nextMoves} />
-      </DisclosureSection>
-
-      <DisclosureSection
-        title="Outputs / Artifacts"
-        description="Mock outputs showing how support material can materialize around the task without leaving the board context."
-        meta={`${task.outputs.length} ${task.outputs.length === 1 ? "preview" : "previews"}`}
-        open={sections.outputs}
-        onToggle={() => toggleSection("outputs")}
-      >
-        <div className="grid gap-3">
-          {task.outputs.map((output) => (
-            <article
-              key={output.id}
-              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Sparkles className="size-4 text-slate-400" />
-                {output.title}
-              </div>
-              <div className="mt-4">{renderArtifactContent(output)}</div>
-            </article>
-          ))}
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <SectionIntro
+          eyebrow="Progress Timeline"
+          title="Approval history"
+          description="Detection, approvals, owner changes, and execution signals in one readable timeline."
+        />
+        <div className="mt-4">
+          <Timeline events={task.timeline} />
         </div>
-      </DisclosureSection>
+      </section>
+
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <SectionIntro
+          eyebrow="Next Moves"
+          title="Suggested actions"
+          description="Suggested follow-up options that can help move the task from evidence to action."
+        />
+        <div className="mt-4">
+          <NextMovesPanel actions={task.nextMoves} />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ExecutionStageContent({ task }: { task: Task }) {
+  const executionSummary = task.executionStatus ?? task.latestUpdate;
+
+  return (
+    <div className="space-y-4">
+      <section className="rounded-3xl border border-indigo-200/80 bg-indigo-50/45 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <SectionIntro
+          eyebrow="Execution summary"
+          title="Current outcome"
+          description="Execution support and outputs for the latest stage of the task."
+        />
+        <div className="mt-4 rounded-3xl border border-indigo-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <p className="text-sm leading-7 text-slate-700">{executionSummary}</p>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <SectionIntro
+          eyebrow="Outputs / Artifacts"
+          title="Execution results"
+          description="Generated previews and support material from the current execution state."
+        />
+        <div className="mt-4 grid gap-3">
+          {task.outputs.length ? (
+            task.outputs.map((output) => (
+              <article
+                key={output.id}
+                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Sparkles className="size-4 text-slate-400" />
+                  {output.title}
+                </div>
+                <div className="mt-4">{renderArtifactContent(output)}</div>
+              </article>
+            ))
+          ) : (
+            <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-sm text-slate-500">
+              Execution outputs will appear here once support material has been generated.
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
+  const lifecycleStage = mapTaskStatusToLifecycle(task.status);
+  const [expandedStages, setExpandedStages] = useState<StageAccordionState>(() =>
+    getDefaultExpandedStages(lifecycleStage)
+  );
+
+  const toggleStage = (stage: StageAccordionKey) => {
+    setExpandedStages((current) => ({
+      ...current,
+      [stage]: !current[stage],
+    }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <WorkflowStepper stage={lifecycleStage} />
+
+      {lifecycleStage === "detected" ? (
+        <StageAccordionSection
+          title="Detected stage"
+          subtitle="Overview, reasoning, and source grounding for the detected work item."
+          meta={`${formatConfidence(task.confidence)} · ${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
+          open={expandedStages.detected}
+          onToggle={() => toggleStage("detected")}
+        >
+          <DetectedStageContent board={board} task={task} />
+        </StageAccordionSection>
+      ) : null}
+
+      {lifecycleStage === "approval" || lifecycleStage === "executed" ? (
+        <StageAccordionSection
+          title="Detected stage"
+          subtitle="Overview, AI reasoning, and source traceability from the original detection."
+          meta={`${formatConfidence(task.confidence)} · ${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
+          open={expandedStages.detected}
+          onToggle={() => toggleStage("detected")}
+        >
+          <DetectedStageContent board={board} task={task} />
+        </StageAccordionSection>
+      ) : null}
+
+      {lifecycleStage === "approval" ? (
+        <StageAccordionSection
+          title="Approval stage"
+          subtitle="Decision context, approval history, and the next actions available now."
+          meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"} · ${task.nextMoves.length} ${task.nextMoves.length === 1 ? "action" : "actions"}`}
+          open={expandedStages.approval}
+          onToggle={() => toggleStage("approval")}
+        >
+          <ApprovalStageContent task={task} showActions />
+        </StageAccordionSection>
+      ) : null}
+
+      {lifecycleStage === "executed" ? (
+        <>
+          <StageAccordionSection
+            title="Approval stage"
+            subtitle="Approval history and suggested follow-up actions preserved as workflow traceability."
+            meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"} · ${task.nextMoves.length} ${task.nextMoves.length === 1 ? "action" : "actions"}`}
+            open={expandedStages.approval}
+            onToggle={() => toggleStage("approval")}
+          >
+            <ApprovalStageContent task={task} showActions={false} />
+          </StageAccordionSection>
+
+          <StageAccordionSection
+            title="Execution stage"
+            subtitle="Outputs, result summary, and execution outcome for the current task state."
+            meta={`${task.outputs.length} ${task.outputs.length === 1 ? "preview" : "previews"}`}
+            open={expandedStages.executed}
+            onToggle={() => toggleStage("executed")}
+          >
+            <ExecutionStageContent task={task} />
+          </StageAccordionSection>
+        </>
+      ) : null}
     </div>
   );
 }
