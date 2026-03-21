@@ -1,6 +1,7 @@
 ﻿import { Board, Task, TaskStatus } from "@/lib/types";
 import { statusMeta } from "@/lib/utils";
 import { TaskCard } from "@/components/task/task-card";
+import { cn } from "@/lib/utils";
 
 interface KanbanColumnProps {
   board: Board;
@@ -11,9 +12,20 @@ interface KanbanColumnProps {
 
 export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColumnProps) {
   const meta = statusMeta[status];
+  const isApprovalStage = status === "waiting";
+  const isExecutionStage = status === "in_execution";
 
   return (
-    <section className="flex min-w-[320px] flex-col rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3">
+    <section
+      className={cn(
+        "flex min-w-[320px] flex-col rounded-xl border p-3 transition-shadow",
+        isApprovalStage
+          ? "border-amber-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_22px_48px_rgba(245,158,11,0.10)]"
+          : isExecutionStage
+            ? "border-indigo-200/70 bg-indigo-50/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+            : "border-slate-200/80 bg-slate-50/70 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      )}
+    >
       <div className="mb-4 flex items-center justify-between gap-3 border-b border-neutral-200 px-1 pb-3">
         <div className="flex items-center gap-2.5">
           <span className={`size-2 rounded-full ${meta.accent}`} />
@@ -38,3 +50,4 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
     </section>
   );
 }
+

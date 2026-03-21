@@ -1,7 +1,6 @@
-import { Fragment, ReactNode } from "react";
+﻿import { Fragment, ReactNode } from "react";
 import { Hash, MessageSquareText } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
 import { Board, SourceMessage } from "@/lib/types";
 import { formatTimestamp } from "@/lib/utils";
 
@@ -29,7 +28,10 @@ function renderHighlightedContent(content: string, highlights: string[]): ReactN
     );
 
     return isHighlight ? (
-      <mark key={`${part}-${index}`} className="rounded-md bg-sky-100 px-1 py-0.5 text-slate-950">
+      <mark
+        key={`${part}-${index}`}
+        className="rounded-md bg-violet-100 px-1.5 py-0.5 font-medium text-slate-950"
+      >
         {part}
       </mark>
     ) : (
@@ -39,43 +41,53 @@ function renderHighlightedContent(content: string, highlights: string[]): ReactN
 }
 
 export function SourceMessageList({ board, messages }: SourceMessageListProps) {
-  const groupedMessages = messages.reduce<Record<string, SourceMessage[]>>((accumulator, message) => {
-    accumulator[message.channelId] = accumulator[message.channelId] || [];
-    accumulator[message.channelId].push(message);
-    return accumulator;
-  }, {});
-
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <MessageSquareText className="size-4" />
-        Grounded in {messages.length} source messages
-      </div>
-      {Object.entries(groupedMessages).map(([channelId, channelMessages]) => {
-        const channel = board.channels.find((item) => item.id === channelId);
-
-        return (
-          <div key={channelId} className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-              <Hash className="size-3" />
-              #{channel?.name ?? channelId}
-            </div>
-            <div className="space-y-3">
-              {channelMessages.map((message) => (
-                <Card key={message.id} className="rounded-2xl border-slate-200 p-4 shadow-sm">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <p className="font-medium text-slate-900">{message.userName}</p>
-                    <p className="text-slate-400">{formatTimestamp(message.timestamp)}</p>
-                  </div>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">
-                    {renderHighlightedContent(message.content, message.highlights)}
-                  </p>
-                </Card>
-              ))}
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
+            <MessageSquareText className="size-4" />
           </div>
-        );
-      })}
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              Grounded in {messages.length} source {messages.length === 1 ? "message" : "messages"}
+            </p>
+            <p className="text-xs leading-5 text-slate-500">Each trace card links the task back to its Discord evidence.</p>
+          </div>
+        </div>
+        <span className="inline-flex min-w-10 items-center justify-center rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+          {messages.length}
+        </span>
+      </div>
+
+      <div className="space-y-3">
+        {messages.map((message) => {
+          const channel = board.channels.find((item) => item.id === message.channelId);
+
+          return (
+            <article
+              key={message.id}
+              className="rounded-3xl border border-slate-200 bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)]"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+                    <Hash className="size-3" />
+                    #{channel?.name ?? message.channelId}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{message.userName}</p>
+                    <p className="text-xs leading-5 text-slate-400">{formatTimestamp(message.timestamp)}</p>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-7 text-slate-600">
+                {renderHighlightedContent(message.content, message.highlights)}
+              </p>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }

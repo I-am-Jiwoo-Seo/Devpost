@@ -1,7 +1,6 @@
 ﻿import { notFound } from "next/navigation";
 
-import { BoardDashboard } from "@/components/boards/board-dashboard";
-import { BoardHeader } from "@/components/boards/board-header";
+import { BoardView } from "@/components/boards/board-view";
 import { AppShell } from "@/components/layout/app-shell";
 import { getBoardById } from "@/lib/mock-data";
 
@@ -21,14 +20,7 @@ export default async function BoardPage({ params }: BoardPageProps) {
 
   return (
     <AppShell currentBoard={{ id: board.id, name: board.name }}>
-      <div className="space-y-6">
-        <BoardHeader
-          boardId={board.id}
-          title={board.name}
-          description={board.subtitle}
-        />
-        <BoardDashboard board={board} />
-      </div>
+      <BoardView board={board} />
     </AppShell>
   );
 }

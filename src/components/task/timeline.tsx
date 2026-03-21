@@ -1,6 +1,4 @@
-import { History } from "lucide-react";
-
-import { TimelineEvent } from "@/lib/types";
+﻿import { TimelineEvent } from "@/lib/types";
 import { formatTimestamp } from "@/lib/utils";
 
 interface TimelineProps {
@@ -9,33 +7,28 @@ interface TimelineProps {
 
 export function Timeline({ events }: TimelineProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <History className="size-4" />
-        Progress timeline
-      </div>
-      <div className="space-y-4">
-        {events.map((event, index) => (
-          <div key={event.id} className="relative pl-8">
-            {index < events.length - 1 ? (
-              <div className="absolute left-[11px] top-7 h-[calc(100%+0.5rem)] w-px bg-slate-200" />
-            ) : null}
-            <div className="absolute left-0 top-1.5 flex size-6 items-center justify-center rounded-full border border-slate-200 bg-white">
-              <div className="size-2 rounded-full bg-slate-950" />
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-slate-950">{event.title}</p>
-                <p className="text-xs text-slate-400">{formatTimestamp(event.timestamp)}</p>
-              </div>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{event.description}</p>
-              <p className="mt-3 text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
-                {event.actor}
-              </p>
+    <div className="relative space-y-4 pl-1">
+      <div className="absolute bottom-0 left-[18px] top-2 w-px bg-slate-200" />
+      {events.map((event) => (
+        <div key={event.id} className="relative pl-12">
+          <div className="absolute left-0 top-1 flex items-center justify-center">
+            <div className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="size-2.5 rounded-full bg-slate-900" />
             </div>
           </div>
-        ))}
-      </div>
+
+          <article className="rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1.5">
+                <p className="text-sm font-semibold text-slate-950">{event.title}</p>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">{event.actor}</p>
+              </div>
+              <p className="text-xs font-medium text-slate-400">{formatTimestamp(event.timestamp)}</p>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-slate-600">{event.description}</p>
+          </article>
+        </div>
+      ))}
     </div>
   );
 }
