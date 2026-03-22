@@ -318,12 +318,33 @@ export function ContextForm({ board }: ContextFormProps) {
   const toggleAgentPermission = (
     key: keyof BoardPermissionPolicy["agentPermissions"]
   ) => {
+    const nextValue = !permissionPolicy.agentPermissions[key];
+    const nextAgentPermissions = {
+      ...permissionPolicy.agentPermissions,
+      [key]: nextValue,
+    };
+
+    if (key === "canExecuteActionsDirectly" && nextValue) {
+      nextAgentPermissions.suggestOnlyMode = false;
+      nextAgentPermissions.canUseExternalTools = true;
+    }
+
+    if (key === "canUseExternalTools" && !nextValue) {
+      nextAgentPermissions.canExecuteActionsDirectly = false;
+    }
+
+    if (key === "suggestOnlyMode") {
+      if (nextValue) {
+        nextAgentPermissions.canExecuteActionsDirectly = false;
+      } else {
+        nextAgentPermissions.canUseExternalTools = true;
+        nextAgentPermissions.canExecuteActionsDirectly = true;
+      }
+    }
+
     setPermissionPolicy({
       ...permissionPolicy,
-      agentPermissions: {
-        ...permissionPolicy.agentPermissions,
-        [key]: !permissionPolicy.agentPermissions[key],
-      },
+      agentPermissions: nextAgentPermissions,
     });
   };
 
@@ -692,3 +713,4 @@ export function ContextForm({ board }: ContextFormProps) {
     </div>
   );
 }
+

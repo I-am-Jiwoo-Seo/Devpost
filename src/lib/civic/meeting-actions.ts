@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import type {
   MeetingExecutionState,
@@ -58,24 +58,185 @@ function buildEventDescription(plan: MeetingPlan): string {
   return sections.join("\n\n");
 }
 
-function resolveMeetingWindow(plan: MeetingPlan) {
-  if (!plan.proposedTime.isoStart) {
-    throw new Error(
-      "[meeting] Meeting plan is missing an ISO start time. Clarify the time before creating a calendar event."
-    );
+const weekdayOrder = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
+
+function getReferenceDate(plan: MeetingPlan) {
+  const timestamps = plan.sourceMessages
+    .map((message) => new Date(message.timestamp))
+    .filter((date) => Number.isFinite(date.getTime()))
+    .sort((left, right) => right.getTime() - left.getTime());
+
+  return timestamps[0] ?? new Date();
+}
+
+function parseClockTime(text: string) {
+  const meridiemMatch = text.match(/\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b/i);
+
+  if (meridiemMatch) {
+    const hourValue = Number.parseInt(meridiemMatch[1] ?? "0", 10);
+    const minuteValue = Number.parseInt(meridiemMatch[2] ?? "0", 10);
+    const meridiem = (meridiemMatch[3] ?? "").toLowerCase();
+    const normalizedHour =
+      meridiem === "pm"
+        ? hourValue === 12
+          ? 12
+          : hourValue + 12
+        : hourValue === 12
+          ? 0
+          : hourValue;
+
+    return {
+      hour: normalizedHour,
+      minute: minuteValue,
+    };
   }
 
-  const timezone = plan.proposedTime.timezone ?? "UTC";
-  const startDateTime = plan.proposedTime.isoStart;
-  const endDateTime =
-    plan.proposedTime.isoEnd ??
-    new Date(new Date(startDateTime).getTime() + 30 * 60 * 1000).toISOString();
+  const twentyFourHourMatch = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+
+  if (twentyFourHourMatch) {
+    return {
+      hour: Number.parseInt(twentyFourHourMatch[1] ?? "0", 10),
+      minute: Number.parseInt(twentyFourHourMatch[2] ?? "0", 10),
+    };
+  }
+
+  if (/\bmorning\b/i.test(text)) {
+    return { hour: 10, minute: 0 };
+  }
+
+  if (/\bafternoon\b/i.test(text)) {
+    return { hour: 15, minute: 0 };
+  }
+
+  if (/\bevening\b/i.test(text)) {
+    return { hour: 18, minute: 0 };
+  }
+
+  if (/\bnoon\b/i.test(text)) {
+    return { hour: 12, minute: 0 };
+  }
+
+  return null;
+}
+
+function formatLocalDateTime(date: Date) {
+  const year = date.getUTCFullYear();
+  const month = `${date.getUTCMonth() + 1}`.padStart(2, "0");
+  const day = `${date.getUTCDate()}`.padStart(2, "0");
+  const hour = `${date.getUTCHours()}`.padStart(2, "0");
+  const minute = `${date.getUTCMinutes()}`.padStart(2, "0");
+  const second = `${date.getUTCSeconds()}`.padStart(2, "0");
+
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+}
+
+function buildLocalDateTime(referenceDate: Date, dayOffset: number, hour: number, minute: number) {
+  return new Date(
+    Date.UTC(
+      referenceDate.getUTCFullYear(),
+      referenceDate.getUTCMonth(),
+      referenceDate.getUTCDate() + dayOffset,
+      hour,
+      minute,
+      0,
+      0
+    )
+  );
+}
+
+function inferMeetingWindow(plan: MeetingPlan) {
+  const candidateText = [
+    plan.proposedTime.naturalLanguage,
+    plan.title,
+    plan.summary,
+    ...plan.sourceMessages.map((message) => message.excerpt),
+  ]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .join(" ");
+
+  if (!candidateText) {
+    return null;
+  }
+
+  const normalizedText = candidateText.toLowerCase();
+  const parsedTime = parseClockTime(normalizedText);
+
+  if (!parsedTime) {
+    return null;
+  }
+
+  const referenceDate = getReferenceDate(plan);
+  let dayOffset = 0;
+
+  if (/\btomorrow\b/.test(normalizedText)) {
+    dayOffset = 1;
+  } else {
+    const weekdayIndex = weekdayOrder.findIndex((weekday) =>
+      new RegExp(`\\b${weekday}\\b`, "i").test(normalizedText)
+    );
+
+    if (weekdayIndex >= 0) {
+      const currentWeekday = referenceDate.getUTCDay();
+      dayOffset = (weekdayIndex - currentWeekday + 7) % 7;
+
+      if (dayOffset === 0) {
+        const currentMinutes =
+          referenceDate.getUTCHours() * 60 + referenceDate.getUTCMinutes();
+        const targetMinutes = parsedTime.hour * 60 + parsedTime.minute;
+        if (targetMinutes <= currentMinutes) {
+          dayOffset = 7;
+        }
+      }
+    }
+  }
+
+  const start = buildLocalDateTime(
+    referenceDate,
+    dayOffset,
+    parsedTime.hour,
+    parsedTime.minute
+  );
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
 
   return {
-    startDateTime,
-    endDateTime,
-    timezone,
+    startDateTime: formatLocalDateTime(start),
+    endDateTime: formatLocalDateTime(end),
+    timezone: plan.proposedTime.timezone ?? "Europe/London",
   };
+}
+
+function resolveMeetingWindow(plan: MeetingPlan) {
+  if (plan.proposedTime.isoStart) {
+    const timezone = plan.proposedTime.timezone ?? "UTC";
+    const startDateTime = plan.proposedTime.isoStart;
+    const endDateTime =
+      plan.proposedTime.isoEnd ??
+      new Date(new Date(startDateTime).getTime() + 30 * 60 * 1000).toISOString();
+
+    return {
+      startDateTime,
+      endDateTime,
+      timezone,
+    };
+  }
+
+  const inferredWindow = inferMeetingWindow(plan);
+
+  if (inferredWindow) {
+    return inferredWindow;
+  }
+
+  throw new Error(
+    "[meeting] Meeting plan is missing a concrete start time. Clarify the time before creating a calendar event."
+  );
 }
 
 function buildRecipients(plan: MeetingPlan) {
@@ -531,3 +692,4 @@ export async function postMeetingUpdateToSlackViaCivic(input: {
     messageTs,
   };
 }
+
