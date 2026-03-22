@@ -1,25 +1,37 @@
 ﻿"use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import { useUser } from "@civic/auth/react";
 import { Bot, CalendarDays, CircleCheckBig, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { NextMovesPanel } from "@/components/task/next-moves-panel";
 import { SourceMessageList } from "@/components/task/source-message-list";
 import { StageAccordionSection } from "@/components/task/stage-accordion-section";
 import { Timeline } from "@/components/task/timeline";
 import { DrawerLifecycleStage, WorkflowStepper } from "@/components/task/workflow-stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getTeamMember } from "@/lib/mock-data";
+import { getTeamMember } from "@/lib/board-selectors";
 import { Artifact, Board, Task } from "@/lib/types";
-import { cn, formatConfidence, formatDate, priorityMeta, statusMeta, taskTypeMeta } from "@/lib/utils";
+import {
+  cn,
+  formatConfidence,
+  formatDate,
+  priorityMeta,
+  statusMeta,
+  taskTypeMeta,
+} from "@/lib/utils";
 
 interface TaskDetailDrawerProps {
   board: Board;
   task: Task | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onExecuteTask: (task: Task) => void;
+  onDismissTask: (task: Task) => void;
+  pendingActionTaskId?: string | null;
+  pendingActionType?: "execute" | "dismiss" | null;
+  actionError?: string | null;
 }
 
 interface SectionIntroProps {
@@ -35,7 +47,9 @@ function SectionIntro({ eyebrow, title, description }: SectionIntroProps) {
   return (
     <div className="space-y-2">
       {eyebrow ? (
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">{eyebrow}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+          {eyebrow}
+        </p>
       ) : null}
       <div className="space-y-1.5">
         <h3 className="text-lg font-semibold tracking-tight text-slate-950">{title}</h3>
@@ -45,21 +59,9 @@ function SectionIntro({ eyebrow, title, description }: SectionIntroProps) {
   );
 }
 
-function mapTaskStatusToLifecycle(status: Task["status"]): DrawerLifecycleStage {
-  if (status === "waiting") {
-    return "approval";
-  }
-
-  if (status === "in_execution") {
-    return "executed";
-  }
-
-  return "detected";
-}
-
 function formatDueDateLabel(dueDate?: string) {
   if (!dueDate) {
-    return "No deadline detected";
+    return "No deadline captured";
   }
 
   return formatDate(dueDate);
@@ -87,30 +89,30 @@ function renderArtifactContent(output: Artifact): ReactNode {
 }
 
 function getDefaultExpandedStages(stage: DrawerLifecycleStage): StageAccordionState {
-  if (stage === "approval") {
+  if (stage === "executed") {
     return {
-      detected: false,
-      approval: true,
-      executed: false,
+      waiting_approval: false,
+      executed: true,
+      dismissed: false,
     };
   }
 
-  if (stage === "executed") {
+  if (stage === "dismissed") {
     return {
-      detected: false,
-      approval: false,
-      executed: true,
+      waiting_approval: false,
+      executed: false,
+      dismissed: true,
     };
   }
 
   return {
-    detected: true,
-    approval: false,
+    waiting_approval: true,
     executed: false,
+    dismissed: false,
   };
 }
 
-function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
+function ReviewStageContent({ board, task }: { board: Board; task: Task }) {
   const assignee = getTeamMember(board, task.assigneeId);
   const confidenceValue = Math.round(task.confidence * 100);
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -119,28 +121,36 @@ function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
     <div className="space-y-4">
       <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
-          eyebrow="Overview"
-          title="Live task intelligence"
-          description="The current owner signal, confidence level, and timing cues that shape how this item should move next."
+          eyebrow="Review Brief"
+          title="Grounded task summary"
+          description="What this task is, who it points to, and what evidence put it into the waiting for approval queue."
         />
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           <div className="rounded-[24px] border border-slate-200 bg-slate-50/70 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Assignee</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Assignee
+            </p>
             <div className="mt-3 flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-2xl bg-slate-950 text-xs font-semibold text-white">
                 {assignee?.avatarFallback ?? "AI"}
               </div>
               <div className="min-w-0 space-y-1">
                 <p className="text-sm font-semibold text-slate-900">{assignee?.name ?? "Unassigned"}</p>
-                <p className="text-xs leading-5 text-slate-500">{assignee?.role ?? "No owner assigned yet"}</p>
+                <p className="text-xs leading-5 text-slate-500">
+                  {assignee?.role ?? "No owner assigned yet"}
+                </p>
               </div>
             </div>
           </div>
 
           <div className="rounded-[24px] border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Confidence</p>
-              <span className="text-sm font-semibold text-slate-900">{formatConfidence(task.confidence)}</span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                Confidence
+              </p>
+              <span className="text-sm font-semibold text-slate-900">
+                {formatConfidence(task.confidence)}
+              </span>
             </div>
             <div className="mt-3 h-2 rounded-full bg-slate-100">
               <div
@@ -149,18 +159,28 @@ function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
               />
             </div>
             <p className="mt-3 text-xs leading-6 text-slate-500">
-              Why this task matters is grounded in real Discord signals.
+              Review this recommendation before execution begins.
             </p>
           </div>
 
           <div className="rounded-[24px] border border-slate-200 bg-slate-50/70 p-4 md:col-span-2 xl:col-span-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Due date</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Owner / due date
+            </p>
             <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
               <CalendarDays className="size-4 text-slate-400" />
               <span>{formatDueDateLabel(task.dueDate)}</span>
             </div>
             <p className="mt-3 text-xs leading-6 text-slate-500">
-              Human approval checkpoints stay visible before execution proceeds.
+              {task.ownerName
+                ? `Owner signal: ${task.ownerName}.`
+                : task.ownerType === "current_user"
+                  ? "Owner signal: current user."
+                  : "Owner signal: no explicit owner captured yet."}
+            </p>
+            <p className="mt-2 text-xs leading-6 text-slate-500">
+              {task.relevanceReason ||
+                "If you accept this task, AlterMind will generate the first execution plan immediately."}
             </p>
           </div>
         </div>
@@ -169,8 +189,8 @@ function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
       <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
           eyebrow="AI Reasoning"
-          title="Why Altermind surfaced this work item"
-          description="Why this item appeared now, and what makes it important enough to warrant attention before the board moves on."
+          title="Why AlterMind recommends this work"
+          description="The grounded rationale and product impact used to decide that this item should enter human review."
         />
         <div className="mt-4 space-y-3">
           <div className="rounded-3xl border border-violet-200 bg-violet-50/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -192,73 +212,38 @@ function DetectedStageContent({ board, task }: { board: Board; task: Task }) {
 
       <StageAccordionSection
         title="Source Messages"
-        subtitle="Traceability back to the conversations that informed the detection, wording, and urgency of this work item."
+        subtitle="Traceability back to the conversation evidence that informed this review-ready task."
         meta={`${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
         open={sourceOpen}
         onToggle={() => setSourceOpen((current) => !current)}
       >
         <SourceMessageList board={board} messages={task.sourceMessages} />
       </StageAccordionSection>
-    </div>
-  );
-}
-
-function ApprovalStageContent({ task, showActions }: { task: Task; showActions: boolean }) {
-  return (
-    <div className="space-y-4">
-      {showActions ? (
-        <section className="rounded-3xl border border-amber-200/80 bg-amber-50/70 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-          <SectionIntro
-            eyebrow="Decision"
-            title="Approval required"
-            description="This item is waiting for a human decision before it can move into execution."
-          />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button className="rounded-xl border border-slate-950 bg-slate-950 px-4 text-white hover:bg-slate-900">
-              Approve
-            </Button>
-            <Button variant="outline" className="rounded-xl border-slate-200 bg-white px-4">
-              Reject
-            </Button>
-          </div>
-        </section>
-      ) : null}
 
       <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
-          eyebrow="Progress Timeline"
-          title="Approval history"
-          description="Detection, approvals, owner changes, and execution signals in one readable timeline."
+          eyebrow="Timeline"
+          title="Review history"
+          description="Persisted lifecycle events for how this task was proposed, reviewed, and handled."
         />
         <div className="mt-4">
           <Timeline events={task.timeline} />
         </div>
       </section>
-
-      <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <SectionIntro
-          eyebrow="Next Moves"
-          title="Suggested actions"
-          description="Suggested follow-up options that can help move the task from evidence to action."
-        />
-        <div className="mt-4">
-          <NextMovesPanel actions={task.nextMoves} />
-        </div>
-      </section>
     </div>
   );
 }
 
-function ExecutionStageContent({ task }: { task: Task }) {
+function ExecutedStageContent({ task }: { task: Task }) {
   const executionSummary = task.executionStatus ?? task.latestUpdate;
 
   return (
     <div className="space-y-4">
       <section className="rounded-3xl border border-indigo-200/80 bg-indigo-50/45 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
-          eyebrow="Execution summary"
+          eyebrow="Execution Summary"
           title="Current outcome"
-          description="Execution support and outputs for the latest stage of the task."
+          description="Execution support and outputs for the latest completed action on this task."
         />
         <div className="mt-4 rounded-3xl border border-indigo-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <p className="text-sm leading-7 text-slate-700">{executionSummary}</p>
@@ -268,8 +253,8 @@ function ExecutionStageContent({ task }: { task: Task }) {
       <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <SectionIntro
           eyebrow="Outputs / Artifacts"
-          title="Execution results"
-          description="Generated previews and support material from the current execution state."
+          title="Execution plan"
+          description="Persisted execution material generated when the task was accepted."
         />
         <div className="mt-4 grid gap-3">
           {task.outputs.length ? (
@@ -287,7 +272,7 @@ function ExecutionStageContent({ task }: { task: Task }) {
             ))
           ) : (
             <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-sm text-slate-500">
-              Execution outputs will appear here once support material has been generated.
+              No persisted execution artifact was found for this task yet.
             </div>
           )}
         </div>
@@ -296,8 +281,104 @@ function ExecutionStageContent({ task }: { task: Task }) {
   );
 }
 
-function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
-  const lifecycleStage = mapTaskStatusToLifecycle(task.status);
+function DismissedStageContent({ task }: { task: Task }) {
+  return (
+    <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <SectionIntro
+        eyebrow="Dismissal"
+        title="Dismissed from active execution"
+        description="This task remains stored with its evidence and history, but it is no longer in the active queue."
+      />
+      <div className="mt-4 rounded-3xl border border-slate-200 bg-slate-50/80 p-5 text-sm leading-7 text-slate-600">
+        {task.latestUpdate}
+      </div>
+    </section>
+  );
+}
+
+function ReviewActionFooter({
+  task,
+  onExecuteTask,
+  onDismissTask,
+  pendingActionTaskId,
+  pendingActionType,
+  actionError,
+}: {
+  task: Task;
+  onExecuteTask: (task: Task) => void;
+  onDismissTask: (task: Task) => void;
+  pendingActionTaskId?: string | null;
+  pendingActionType?: "execute" | "dismiss" | null;
+  actionError?: string | null;
+}) {
+  const { user, signIn } = useUser();
+  const isPendingAction = pendingActionTaskId === task.id;
+  const isAuthenticated = Boolean(user);
+
+  return (
+    <div className="sticky bottom-0 z-10 border-t border-slate-200/80 bg-slate-50/95 px-6 py-4 backdrop-blur sm:px-8">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-slate-900">Ready to decide</p>
+          <p className="text-sm text-slate-500">
+            Accept to execute this task and generate a Gemini-backed checklist. Reject to dismiss it without deleting the evidence trail.
+          </p>
+          {!isAuthenticated ? (
+            <p className="text-sm text-slate-600">
+              Sign in with Civic before you accept or reject this task.
+            </p>
+          ) : null}
+          {actionError ? <p className="text-sm text-rose-600">{actionError}</p> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!isAuthenticated ? (
+            <Button
+              variant="outline"
+              onClick={() => signIn()}
+              className="rounded-xl border-slate-200 bg-white px-4"
+            >
+              Sign in with Civic
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            onClick={() => onDismissTask(task)}
+            disabled={isPendingAction || !isAuthenticated}
+            className="rounded-xl border-slate-200 bg-white px-4 disabled:cursor-wait disabled:opacity-70"
+          >
+            {isPendingAction && pendingActionType === "dismiss" ? "Rejecting..." : "Reject"}
+          </Button>
+          <Button
+            onClick={() => onExecuteTask(task)}
+            disabled={isPendingAction || !isAuthenticated}
+            className="rounded-xl border border-slate-950 bg-slate-950 px-4 text-white hover:bg-slate-900 disabled:cursor-wait disabled:opacity-70"
+          >
+            {isPendingAction && pendingActionType === "execute" ? "Accepting..." : "Accept"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TaskDrawerBody({
+  board,
+  task,
+  onExecuteTask,
+  onDismissTask,
+  pendingActionTaskId,
+  pendingActionType,
+  actionError,
+}: {
+  board: Board;
+  task: Task;
+  onExecuteTask: (task: Task) => void;
+  onDismissTask: (task: Task) => void;
+  pendingActionTaskId?: string | null;
+  pendingActionType?: "execute" | "dismiss" | null;
+  actionError?: string | null;
+}) {
+  const lifecycleStage = task.status;
   const [expandedStages, setExpandedStages] = useState<StageAccordionState>(() =>
     getDefaultExpandedStages(lifecycleStage)
   );
@@ -313,70 +394,65 @@ function TaskDrawerBody({ board, task }: { board: Board; task: Task }) {
     <div className="space-y-6">
       <WorkflowStepper stage={lifecycleStage} />
 
-      {lifecycleStage === "detected" ? (
-        <StageAccordionSection
-          title="Detected stage"
-          subtitle="Overview, reasoning, and source grounding for the detected work item."
-          meta={`${formatConfidence(task.confidence)} · ${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
-          open={expandedStages.detected}
-          onToggle={() => toggleStage("detected")}
-        >
-          <DetectedStageContent board={board} task={task} />
-        </StageAccordionSection>
-      ) : null}
-
-      {lifecycleStage === "approval" || lifecycleStage === "executed" ? (
-        <StageAccordionSection
-          title="Detected stage"
-          subtitle="Overview, AI reasoning, and source traceability from the original detection."
-          meta={`${formatConfidence(task.confidence)} · ${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
-          open={expandedStages.detected}
-          onToggle={() => toggleStage("detected")}
-        >
-          <DetectedStageContent board={board} task={task} />
-        </StageAccordionSection>
-      ) : null}
-
-      {lifecycleStage === "approval" ? (
-        <StageAccordionSection
-          title="Approval stage"
-          subtitle="Decision context, approval history, and the next actions available now."
-          meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"} · ${task.nextMoves.length} ${task.nextMoves.length === 1 ? "action" : "actions"}`}
-          open={expandedStages.approval}
-          onToggle={() => toggleStage("approval")}
-        >
-          <ApprovalStageContent task={task} showActions />
-        </StageAccordionSection>
-      ) : null}
+      <StageAccordionSection
+        title="Waiting for approval"
+        subtitle="Evidence, reasoning, and review context for this task before the final decision is made."
+        meta={`${formatConfidence(task.confidence)} · ${task.sourceMessages.length} ${task.sourceMessages.length === 1 ? "message" : "messages"}`}
+        open={expandedStages.waiting_approval}
+        onToggle={() => toggleStage("waiting_approval")}
+      >
+        <ReviewStageContent board={board} task={task} />
+      </StageAccordionSection>
 
       {lifecycleStage === "executed" ? (
-        <>
-          <StageAccordionSection
-            title="Approval stage"
-            subtitle="Approval history and suggested follow-up actions preserved as workflow traceability."
-            meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"} · ${task.nextMoves.length} ${task.nextMoves.length === 1 ? "action" : "actions"}`}
-            open={expandedStages.approval}
-            onToggle={() => toggleStage("approval")}
-          >
-            <ApprovalStageContent task={task} showActions={false} />
-          </StageAccordionSection>
+        <StageAccordionSection
+          title="Executed"
+          subtitle="Persisted execution output generated when this task was accepted."
+          meta={`${task.outputs.length} ${task.outputs.length === 1 ? "artifact" : "artifacts"}`}
+          open={expandedStages.executed}
+          onToggle={() => toggleStage("executed")}
+        >
+          <ExecutedStageContent task={task} />
+        </StageAccordionSection>
+      ) : null}
 
-          <StageAccordionSection
-            title="Execution stage"
-            subtitle="Outputs, result summary, and execution outcome for the current task state."
-            meta={`${task.outputs.length} ${task.outputs.length === 1 ? "preview" : "previews"}`}
-            open={expandedStages.executed}
-            onToggle={() => toggleStage("executed")}
-          >
-            <ExecutionStageContent task={task} />
-          </StageAccordionSection>
-        </>
+      {lifecycleStage === "dismissed" ? (
+        <StageAccordionSection
+          title="Dismissed"
+          subtitle="Why the task left the active queue while keeping its evidence and history intact."
+          meta={`${task.timeline.length} ${task.timeline.length === 1 ? "event" : "events"}`}
+          open={expandedStages.dismissed}
+          onToggle={() => toggleStage("dismissed")}
+        >
+          <DismissedStageContent task={task} />
+        </StageAccordionSection>
+      ) : null}
+
+      {lifecycleStage === "waiting_approval" ? (
+        <ReviewActionFooter
+          task={task}
+          onExecuteTask={onExecuteTask}
+          onDismissTask={onDismissTask}
+          pendingActionTaskId={pendingActionTaskId}
+          pendingActionType={pendingActionType}
+          actionError={actionError}
+        />
       ) : null}
     </div>
   );
 }
 
-export function TaskDetailDrawer({ board, task, open, onOpenChange }: TaskDetailDrawerProps) {
+export function TaskDetailDrawer({
+  board,
+  task,
+  open,
+  onOpenChange,
+  onExecuteTask,
+  onDismissTask,
+  pendingActionTaskId,
+  pendingActionType,
+  actionError,
+}: TaskDetailDrawerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -407,7 +483,7 @@ export function TaskDetailDrawer({ board, task, open, onOpenChange }: TaskDetail
                         {task?.title ?? "Task details"}
                       </Dialog.Title>
                       <Dialog.Description className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                        {task?.latestUpdate ?? "Review AI reasoning, source evidence, and suggested next moves."}
+                        {task?.latestUpdate ?? "Review the task evidence, accept to execute, or reject to dismiss it."}
                       </Dialog.Description>
                     </div>
                   </div>
@@ -418,7 +494,18 @@ export function TaskDetailDrawer({ board, task, open, onOpenChange }: TaskDetail
               </div>
 
               <div className="flex-1 overflow-y-auto px-6 py-7 sm:px-8 sm:py-8">
-                {task ? <TaskDrawerBody key={`${task.id}-${open ? "open" : "closed"}`} board={board} task={task} /> : null}
+                {task ? (
+                  <TaskDrawerBody
+                    key={`${task.id}:${task.status}`}
+                    board={board}
+                    task={task}
+                    onExecuteTask={onExecuteTask}
+                    onDismissTask={onDismissTask}
+                    pendingActionTaskId={pendingActionTaskId}
+                    pendingActionType={pendingActionType}
+                    actionError={actionError}
+                  />
+                ) : null}
               </div>
             </div>
           </div>

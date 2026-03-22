@@ -41,6 +41,14 @@ function renderHighlightedContent(content: string, highlights: string[]): ReactN
 }
 
 export function SourceMessageList({ board, messages }: SourceMessageListProps) {
+  if (!messages.length) {
+    return (
+      <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500">
+        No grounded source messages are linked to this task yet.
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -52,7 +60,7 @@ export function SourceMessageList({ board, messages }: SourceMessageListProps) {
             <p className="text-sm font-semibold text-slate-900">
               Grounded in {messages.length} source {messages.length === 1 ? "message" : "messages"}
             </p>
-            <p className="text-xs leading-5 text-slate-500">Each trace card links the task back to its Discord evidence.</p>
+            <p className="text-xs leading-5 text-slate-500">Each trace card links the task back to its synced workspace evidence.</p>
           </div>
         </div>
         <span className="inline-flex min-w-10 items-center justify-center rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
@@ -81,7 +89,12 @@ export function SourceMessageList({ board, messages }: SourceMessageListProps) {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-sm leading-7 text-slate-600">
+              {message.contentHint ? (
+                <span className="mt-4 inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                  {message.contentHint}
+                </span>
+              ) : null}
+              <p className="mt-3 text-sm leading-7 text-slate-600">
                 {renderHighlightedContent(message.content, message.highlights)}
               </p>
             </article>
@@ -91,3 +104,4 @@ export function SourceMessageList({ board, messages }: SourceMessageListProps) {
     </div>
   );
 }
+

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bot, Compass, FolderKanban, Layers3 } from "lucide-react";
 
+import { CivicSessionButton } from "@/components/auth/civic-session-button";
 import { cn } from "@/lib/utils";
 
 interface AppShellProps {
@@ -54,6 +55,10 @@ export function AppShell({ children, currentBoard }: AppShellProps) {
           </div>
         </Link>
 
+        <div className="mt-6 px-2">
+          <CivicSessionButton />
+        </div>
+
         <div className="mt-8 space-y-2">
           <p className="px-3 text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
             Workspace
@@ -100,10 +105,12 @@ export function AppShell({ children, currentBoard }: AppShellProps) {
               Boards
             </Link>
           </div>
+          <div className="mb-4 lg:hidden">
+            <CivicSessionButton />
+          </div>
           {children}
         </main>
       </div>
     </div>
   );
 }
-

@@ -1,4 +1,9 @@
-﻿export type TaskStatus = "detected" | "waiting" | "in_execution";
+﻿import type {
+  BoardPermissionPolicy,
+  BoardPermissionRuntime,
+} from "@/lib/boards/permission-policy";
+
+export type TaskStatus = "waiting_approval" | "executed" | "dismissed";
 
 export type TaskType = "bug" | "task" | "deadline" | "decision" | "idea";
 
@@ -13,8 +18,9 @@ export type SuggestedActionKind =
 export type BoardFilter =
   | "all"
   | "active"
-  | "needs_approval"
-  | "in_execution";
+  | "waiting_approval"
+  | "executed"
+  | "dismissed";
 
 export type Sensitivity = "Low" | "Balanced" | "High";
 
@@ -24,6 +30,7 @@ export interface Channel {
   purpose: string;
   linkedMessageCount: number;
   isSelected: boolean;
+  externalChannelId?: string;
 }
 
 export interface SourceMessage {
@@ -31,12 +38,15 @@ export interface SourceMessage {
   channelId: string;
   userName: string;
   timestamp: string;
+  createdAt?: string;
   content: string;
   highlights: string[];
+  contentHint?: string;
 }
 
 export interface TimelineEvent {
   id: string;
+  actorId?: string | null;
   timestamp: string;
   title: string;
   description: string;
@@ -77,6 +87,11 @@ export interface Task {
   dueDate?: string;
   latestUpdate: string;
   executionStatus?: string;
+  relevantToUser?: boolean;
+  relevanceReason?: string;
+  ownerName?: string | null;
+  ownerType?: "current_user" | "other_person" | "shared" | "unknown";
+  requiresUserAction?: boolean;
   aiReasoning: string;
   whyItMatters: string;
   sourceChannelIds: string[];
@@ -100,9 +115,13 @@ export interface ChannelRole {
 
 export interface BoardContext {
   projectOverview: string;
+  contextSummary: string | null;
+  contextSummaryUpdatedAt: string | null;
   goals: ContextGoal[];
   teamRoles: TeamMember[];
   channelRoles: ChannelRole[];
+  permissionPolicy?: BoardPermissionPolicy;
+  permissionRuntime?: BoardPermissionRuntime;
   detectionPreferences: Record<TaskType, boolean>;
   aiBehavior: {
     sensitivity: Sensitivity;
@@ -124,12 +143,17 @@ export interface Board {
   members: TeamMember[];
   tasks: Task[];
   context: BoardContext;
+  recentMessages?: SourceMessage[];
 }
 
 export interface BoardStats {
   totalTasks: number;
-  detected: number;
+  waitingApproval: number;
+  executed: number;
+  dismissed: number;
   waitingForApproval: number;
-  inExecution: number;
   aiSuggestionsPending: number;
 }
+
+
+

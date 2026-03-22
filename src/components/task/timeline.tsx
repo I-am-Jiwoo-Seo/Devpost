@@ -6,6 +6,14 @@ interface TimelineProps {
 }
 
 export function Timeline({ events }: TimelineProps) {
+  if (!events.length) {
+    return (
+      <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500">
+        No lifecycle events have been persisted for this task yet.
+      </div>
+    );
+  }
+
   return (
     <div className="relative space-y-4 pl-1">
       <div className="absolute bottom-0 left-[18px] top-2 w-px bg-slate-200" />

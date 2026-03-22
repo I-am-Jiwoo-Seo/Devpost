@@ -1,31 +1,29 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { BoardDashboard } from "@/components/boards/board-dashboard";
 import { BoardHeader } from "@/components/boards/board-header";
-import { Board } from "@/lib/types";
+import type { Board } from "@/lib/types";
 import { formatRelativeTime } from "@/lib/utils";
 
 interface BoardViewProps {
   board: Board;
 }
 
+type AsyncState = "idle" | "loading" | "success" | "error";
+
 export function BoardView({ board }: BoardViewProps) {
-  const [analysisState, setAnalysisState] = useState<"idle" | "loading" | "success">("idle");
+  const router = useRouter();
+  const [isRefreshing, startRefreshTransition] = useTransition();
+  const [analysisState, setAnalysisState] = useState<AsyncState>("idle");
   const [lastAnalyzedAt, setLastAnalyzedAt] = useState(board.lastSyncedAt);
+  const [analysisFeedback, setAnalysisFeedback] = useState<string | null>(null);
   const resetTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (resetTimerRef.current) {
-        window.clearTimeout(resetTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleAnalyze = () => {
-    if (analysisState === "loading") {
+  const handleAnalyze = async () => {
+    if (analysisState === "loading" || isRefreshing) {
       return;
     }
 
@@ -34,16 +32,44 @@ export function BoardView({ board }: BoardViewProps) {
     }
 
     setAnalysisState("loading");
+    setAnalysisFeedback(null);
 
-    window.setTimeout(() => {
-      const timestamp = new Date().toISOString();
+    try {
+      const response = await fetch(`/api/workspaces/${board.id}/analyze`, {
+        method: "POST",
+      });
+      const payload = (await response.json()) as {
+        error?: string;
+        summary?: string;
+        tasksInserted?: number;
+        completedAt?: string | null;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Analysis failed.");
+      }
+
+      const completedAt = payload.completedAt ?? new Date().toISOString();
       setAnalysisState("success");
-      setLastAnalyzedAt(timestamp);
+      setLastAnalyzedAt(completedAt);
+      setAnalysisFeedback(
+        payload.summary?.trim() ||
+          (payload.tasksInserted
+            ? `Generated ${payload.tasksInserted} task proposals.`
+            : "No new task proposals were generated.")
+      );
+
+      startRefreshTransition(() => {
+        router.refresh();
+      });
 
       resetTimerRef.current = window.setTimeout(() => {
         setAnalysisState("idle");
-      }, 2200);
-    }, 1200);
+      }, 2400);
+    } catch (error) {
+      setAnalysisState("error");
+      setAnalysisFeedback(error instanceof Error ? error.message : "Analysis failed.");
+    }
   };
 
   return (
@@ -60,8 +86,10 @@ export function BoardView({ board }: BoardViewProps) {
         analysisState={analysisState}
         lastAnalysisLabel={
           analysisState === "loading"
-            ? "Analyzing Discord signals..."
-            : `Last analysis ${formatRelativeTime(lastAnalyzedAt)}`
+            ? "Analyzing workspace signals..."
+            : analysisState === "error"
+              ? analysisFeedback ?? "Analysis failed. Review the server logs and retry."
+              : analysisFeedback ?? `Last analysis ${formatRelativeTime(lastAnalyzedAt)}`
         }
       />
     </div>

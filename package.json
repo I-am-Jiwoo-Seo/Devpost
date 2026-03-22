@@ -6,15 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify:launch": "node scripts/verify-launch-env.mjs"
   },
   "dependencies": {
+    "@civic/auth": "^0.15.1",
+    "@civic/auth-verify": "^0.0.4",
+    "@modelcontextprotocol/sdk": "^1.27.1",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-scroll-area": "^1.2.10",
     "@radix-ui/react-tabs": "^1.1.13",
     "@supabase/supabase-js": "^2.99.3",
+    "ai": "^6.0.134",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "googleapis": "^171.4.0",
     "lucide-react": "^0.577.0",
     "next": "16.2.0",
     "openai": "^6.32.0",

@@ -1,25 +1,37 @@
-﻿import { Board, Task, TaskStatus } from "@/lib/types";
-import { statusMeta } from "@/lib/utils";
-import { TaskCard } from "@/components/task/task-card";
-import { cn } from "@/lib/utils";
+﻿import { TaskCard } from "@/components/task/task-card";
+import { Board, Task, TaskStatus } from "@/lib/types";
+import { cn, statusMeta } from "@/lib/utils";
 
 interface KanbanColumnProps {
   board: Board;
   status: TaskStatus;
   tasks: Task[];
   onSelectTask: (task: Task) => void;
+  onAcceptTask: (task: Task) => void;
+  onRejectTask: (task: Task) => void;
+  pendingActionTaskId?: string | null;
+  pendingActionType?: "execute" | "dismiss" | null;
 }
 
-export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColumnProps) {
+export function KanbanColumn({
+  board,
+  status,
+  tasks,
+  onSelectTask,
+  onAcceptTask,
+  onRejectTask,
+  pendingActionTaskId,
+  pendingActionType,
+}: KanbanColumnProps) {
   const meta = statusMeta[status];
-  const isApprovalStage = status === "waiting";
-  const isExecutionStage = status === "in_execution";
+  const isReviewStage = status === "waiting_approval";
+  const isExecutionStage = status === "executed";
 
   return (
     <section
       className={cn(
         "flex min-w-[320px] flex-col rounded-xl border p-3 transition-shadow",
-        isApprovalStage
+        isReviewStage
           ? "border-amber-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_22px_48px_rgba(245,158,11,0.10)]"
           : isExecutionStage
             ? "border-indigo-200/70 bg-indigo-50/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
@@ -39,7 +51,16 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
       <div className="flex flex-1 flex-col gap-3">
         {tasks.length ? (
           tasks.map((task) => (
-            <TaskCard key={task.id} task={task} board={board} onSelect={onSelectTask} />
+            <TaskCard
+              key={task.id}
+              task={task}
+              board={board}
+              onSelect={onSelectTask}
+              onAccept={onAcceptTask}
+              onReject={onRejectTask}
+              pendingActionTaskId={pendingActionTaskId}
+              pendingActionType={pendingActionType}
+            />
           ))
         ) : (
           <div className="rounded-lg border border-dashed border-neutral-200 bg-white px-4 py-8 text-sm text-neutral-500">
@@ -50,4 +71,3 @@ export function KanbanColumn({ board, status, tasks, onSelectTask }: KanbanColum
     </section>
   );
 }
-

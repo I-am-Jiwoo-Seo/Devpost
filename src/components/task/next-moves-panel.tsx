@@ -23,6 +23,14 @@ export function NextMovesPanel({ actions }: NextMovesPanelProps) {
     }, 900);
   };
 
+  if (!actions.length) {
+    return (
+      <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500">
+        No persisted next-step actions are attached to this task yet.
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {actions.map((action) => {
@@ -44,7 +52,7 @@ export function NextMovesPanel({ actions }: NextMovesPanelProps) {
                 </div>
                 <p className="text-sm font-semibold text-slate-950">{action.label}</p>
                 <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
-                  UI only
+                  Suggested
                 </span>
               </div>
               <p className="text-sm leading-6 text-slate-500">{action.description}</p>

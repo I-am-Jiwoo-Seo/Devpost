@@ -1,9 +1,9 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { BoardsHub } from "@/components/boards/boards-hub";
-import { getBoards } from "@/lib/mock-data";
+import { getBoardsForPage } from "@/lib/repositories/board-queries";
 
-export default function BoardsPage() {
-  const boards = getBoards();
+export default async function BoardsPage() {
+  const boards = await getBoardsForPage();
 
   return (
     <AppShell>
@@ -11,3 +11,5 @@ export default function BoardsPage() {
     </AppShell>
   );
 }
+
+

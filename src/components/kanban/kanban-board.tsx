@@ -1,13 +1,24 @@
 ﻿import { KanbanColumn } from "@/components/kanban/kanban-column";
-import { getTasksByStatus, taskStatusOrder } from "@/lib/mock-data";
+import { getTasksByStatus, taskStatusOrder } from "@/lib/board-selectors";
 import { Board, Task } from "@/lib/types";
 
 interface KanbanBoardProps {
   board: Board;
   onSelectTask: (task: Task) => void;
+  onAcceptTask: (task: Task) => void;
+  onRejectTask: (task: Task) => void;
+  pendingActionTaskId?: string | null;
+  pendingActionType?: "execute" | "dismiss" | null;
 }
 
-export function KanbanBoard({ board, onSelectTask }: KanbanBoardProps) {
+export function KanbanBoard({
+  board,
+  onSelectTask,
+  onAcceptTask,
+  onRejectTask,
+  pendingActionTaskId,
+  pendingActionType,
+}: KanbanBoardProps) {
   const groupedTasks = getTasksByStatus(board);
 
   return (
@@ -20,6 +31,10 @@ export function KanbanBoard({ board, onSelectTask }: KanbanBoardProps) {
             status={status}
             tasks={groupedTasks[status]}
             onSelectTask={onSelectTask}
+            onAcceptTask={onAcceptTask}
+            onRejectTask={onRejectTask}
+            pendingActionTaskId={pendingActionTaskId}
+            pendingActionType={pendingActionType}
           />
         ))}
       </div>

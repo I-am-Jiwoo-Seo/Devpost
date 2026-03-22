@@ -10,7 +10,7 @@ interface BoardHeaderProps {
   boardId: string;
   title: string;
   description: string;
-  analysisState: "idle" | "loading" | "success";
+  analysisState: "idle" | "loading" | "success" | "error";
   onAnalyze: () => void;
 }
 
@@ -27,7 +27,9 @@ export function BoardHeader({ boardId, title, description, analysisState, onAnal
       ? "Analyzing..."
       : analysisState === "success"
         ? "Updated just now"
-        : "Analyze";
+        : analysisState === "error"
+          ? "Retry Analyze"
+          : "Analyze";
 
   return (
     <PageHeader

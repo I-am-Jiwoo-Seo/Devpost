@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { ContextForm } from "@/components/context/context-form";
 import { AppShell } from "@/components/layout/app-shell";
-import { getBoardById } from "@/lib/mock-data";
+import { getBoardContextForPage } from "@/lib/repositories/board-queries";
 
 interface BoardContextPageProps {
   params: Promise<{
@@ -12,7 +12,7 @@ interface BoardContextPageProps {
 
 export default async function BoardContextPage({ params }: BoardContextPageProps) {
   const { boardId } = await params;
-  const board = getBoardById(boardId);
+  const board = await getBoardContextForPage(boardId);
 
   if (!board) {
     notFound();
@@ -24,3 +24,5 @@ export default async function BoardContextPage({ params }: BoardContextPageProps
     </AppShell>
   );
 }
+
+

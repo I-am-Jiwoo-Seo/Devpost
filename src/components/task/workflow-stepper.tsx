@@ -4,16 +4,16 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export type DrawerLifecycleStage = "detected" | "approval" | "executed";
+export type DrawerLifecycleStage = "waiting_approval" | "executed" | "dismissed";
 
 const steps: Array<{ key: DrawerLifecycleStage; label: string }> = [
-  { key: "detected", label: "Detected" },
-  { key: "approval", label: "Approval" },
+  { key: "waiting_approval", label: "Review" },
   { key: "executed", label: "Executed" },
+  { key: "dismissed", label: "Dismissed" },
 ];
 
 function getProgressTone(stage: DrawerLifecycleStage) {
-  if (stage === "approval") {
+  if (stage === "waiting_approval") {
     return "bg-amber-400";
   }
 
@@ -36,7 +36,7 @@ export function WorkflowStepper({ stage }: { stage: DrawerLifecycleStage }) {
             Workflow
           </p>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-slate-950">
-            Lifecycle progress
+            Review status
           </h3>
         </div>
 
@@ -63,7 +63,7 @@ export function WorkflowStepper({ stage }: { stage: DrawerLifecycleStage }) {
                       isComplete
                         ? "border-slate-950 bg-slate-950 text-white"
                         : isCurrent
-                          ? step.key === "approval"
+                          ? step.key === "waiting_approval"
                             ? "border-amber-300 bg-amber-400 text-white"
                             : step.key === "executed"
                               ? "border-indigo-400 bg-indigo-500 text-white"

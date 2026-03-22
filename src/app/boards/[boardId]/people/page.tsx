@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { PeopleForm } from "@/components/people/people-form";
-import { getBoardById } from "@/lib/mock-data";
+import { getBoardPeopleForPage } from "@/lib/repositories/board-queries";
 
 interface BoardPeoplePageProps {
   params: Promise<{
@@ -12,7 +12,7 @@ interface BoardPeoplePageProps {
 
 export default async function BoardPeoplePage({ params }: BoardPeoplePageProps) {
   const { boardId } = await params;
-  const board = getBoardById(boardId);
+  const board = await getBoardPeopleForPage(boardId);
 
   if (!board) {
     notFound();
@@ -24,3 +24,4 @@ export default async function BoardPeoplePage({ params }: BoardPeoplePageProps) 
     </AppShell>
   );
 }
+

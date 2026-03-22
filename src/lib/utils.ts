@@ -11,20 +11,20 @@ export const statusMeta: Record<
   TaskStatus,
   { label: string; tone: string; accent: string }
 > = {
-  detected: {
-    label: "Detected",
-    tone: "border-slate-200 bg-white/90 text-slate-700",
-    accent: "bg-slate-500",
-  },
-  waiting: {
+  waiting_approval: {
     label: "Waiting for Approval",
     tone: "border-amber-200 bg-amber-50 text-amber-900",
     accent: "bg-amber-500",
   },
-  in_execution: {
-    label: "In Execution",
+  executed: {
+    label: "Executed",
     tone: "border-indigo-200 bg-indigo-50 text-indigo-900",
     accent: "bg-indigo-500",
+  },
+  dismissed: {
+    label: "Dismissed",
+    tone: "border-slate-200 bg-slate-100 text-slate-600",
+    accent: "bg-slate-400",
   },
 };
 

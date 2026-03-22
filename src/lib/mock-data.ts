@@ -9,6 +9,10 @@
   TimelineEvent,
 } from "@/lib/types";
 
+// Temporary fallback demo data for the UI prototype.
+// Milestone 1 routes now load through src/lib/repositories/board-queries.ts first
+// and only use this file when Supabase data is missing or unavailable.
+
 
 const createAction = (
   id: string,
@@ -69,9 +73,9 @@ const createTask = (task: Task): Task => ({
 });
 
 export const taskStatusOrder: TaskStatus[] = [
-  "detected",
-  "waiting",
-  "in_execution",
+  "waiting_approval",
+  "executed",
+  "dismissed",
 ];
 
 const boards: Board[] = [];
@@ -167,7 +171,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Clarify judging criteria for the live demo flow",
       type: "deadline",
-      status: "detected",
+      status: "waiting_approval",
       priority: "high",
       confidence: 0.82,
       latestUpdate:
@@ -232,7 +236,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Confirm scope cut for Civic login from the final demo",
       type: "decision",
-      status: "waiting",
+      status: "waiting_approval",
       priority: "high",
       confidence: 0.91,
       latestUpdate:
@@ -249,7 +253,7 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-20T07:42:00.000Z",
           content:
-            "For MVP I?셫 fine shipping without Civic login if it saves us time for the task drawer and execution support states.",
+            "For MVP I'm fine shipping without Civic login if it saves us time for the task drawer and execution support states.",
           highlights: ["shipping without Civic login", "MVP"],
         },
         {
@@ -258,7 +262,7 @@ boards.push({
           userName: "Isaac Chen",
           timestamp: "2026-03-20T07:55:00.000Z",
           content:
-            "Authentication UI keeps pulling time away from the real hero page. I?셝 rather polish the board and traceability flow.",
+            "Authentication UI keeps pulling time away from the real hero page. I'd rather polish the board and traceability flow.",
           highlights: ["real hero page", "traceability flow"],
         },
         {
@@ -303,7 +307,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Draft sponsor update for the 11:30 checkpoint",
       type: "task",
-      status: "waiting",
+      status: "waiting_approval",
       priority: "medium",
       confidence: 0.77,
       latestUpdate:
@@ -329,7 +333,7 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-20T08:22:00.000Z",
           content:
-            "Let?셲 keep the sponsor message tight and avoid mentioning any integrations we intentionally deferred.",
+            "Let's keep the sponsor message tight and avoid mentioning any integrations we intentionally deferred.",
           highlights: ["avoid mentioning any integrations we intentionally deferred"],
         },
       ],
@@ -365,7 +369,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Produce landing-page checklist for the judging flow",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "high",
       confidence: 0.86,
       assigneeId: "isaac",
@@ -405,7 +409,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-19T21:33:00.000Z",
           content:
-            "Please keep source-message traceability visible above the fold or it won?셳 read as trustworthy.",
+            "Please keep source-message traceability visible above the fold or it won't read as trustworthy.",
           highlights: ["source-message traceability visible"],
         },
       ],
@@ -448,7 +452,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Fix stale progress state in the demo timer card",
       type: "bug",
-      status: "in_execution",
+      status: "executed",
       priority: "critical",
       confidence: 0.89,
       assigneeId: "isaac",
@@ -511,7 +515,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Compile a 90-second demo narrative from Discord updates",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "high",
       confidence: 0.84,
       assigneeId: "nora",
@@ -544,7 +548,7 @@ boards.push({
           userName: "Marcus Bell",
           timestamp: "2026-03-20T07:04:00.000Z",
           content:
-            "Please keep it under 90 seconds or we?셪l crowd out the live board interaction.",
+            "Please keep it under 90 seconds or we'll crowd out the live board interaction.",
           highlights: ["under 90 seconds"],
         },
         {
@@ -603,7 +607,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Generate volunteer rota for booth coverage",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "medium",
       confidence: 0.73,
       assigneeId: "marcus",
@@ -667,7 +671,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Summarize mentor feedback into an action list",
       type: "idea",
-      status: "in_execution",
+      status: "executed",
       priority: "medium",
       confidence: 0.81,
       assigneeId: "priya",
@@ -685,7 +689,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-19T18:04:00.000Z",
           content:
-            "Mentor notes are scattered between DM screenshots and thread replies. I?셪l pull the repeated themes into one list.",
+            "Mentor notes are scattered between DM screenshots and thread replies. I'll pull the repeated themes into one list.",
           highlights: ["pull the repeated themes into one list"],
         },
         {
@@ -737,7 +741,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Lock the final deck order for rehearsal",
       type: "deadline",
-      status: "in_execution",
+      status: "executed",
       priority: "high",
       confidence: 0.88,
       assigneeId: "nora",
@@ -755,8 +759,8 @@ boards.push({
           userName: "Nora Patel",
           timestamp: "2026-03-19T20:02:00.000Z",
           content:
-            "We keep changing slide order whenever someone updates the product copy. Let?셲 lock it tonight before rehearsal.",
-          highlights: ["Let?셲 lock it tonight before rehearsal"],
+            "We keep changing slide order whenever someone updates the product copy. Let's lock it tonight before rehearsal.",
+          highlights: ["Let's lock it tonight before rehearsal"],
         },
         {
           id: "ae-task-9-msg-2",
@@ -800,7 +804,7 @@ boards.push({
       boardId: "ai-encode-hackathon",
       title: "Investigate conflicting API expectations for persona memory",
       type: "bug",
-      status: "detected",
+      status: "waiting_approval",
       priority: "medium",
       confidence: 0.74,
       latestUpdate:
@@ -817,7 +821,7 @@ boards.push({
           userName: "Priya Rao",
           timestamp: "2026-03-20T09:20:00.000Z",
           content:
-            "I?셫 seeing persona memory behave differently between the local branch and the hosted demo route.",
+            "I'm seeing persona memory behave differently between the local branch and the hosted demo route.",
           highlights: [
             "behave differently between the local branch and the hosted demo route",
           ],
@@ -856,6 +860,8 @@ boards.push({
   context: {
     projectOverview:
       "Altermind is a hackathon product exploring how AI can turn Discord project chatter into grounded, approval-aware work items for fast-moving student teams.",
+    contextSummary: null,
+    contextSummaryUpdatedAt: null,
     goals: [
       {
         id: "ae-goal-1",
@@ -1021,7 +1027,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Resolve mismatch between supervisor feedback and sprint scope",
       type: "decision",
-      status: "waiting",
+      status: "waiting_approval",
       priority: "high",
       confidence: 0.88,
       latestUpdate:
@@ -1076,7 +1082,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Triage broken mobile layout on the progress page",
       type: "bug",
-      status: "in_execution",
+      status: "executed",
       priority: "high",
       confidence: 0.84,
       assigneeId: "zoe",
@@ -1124,7 +1130,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Prepare weekly supervisor recap message",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "medium",
       confidence: 0.75,
       assigneeId: "aarav",
@@ -1172,7 +1178,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Capture dataset citation deadline for the report appendix",
       type: "deadline",
-      status: "detected",
+      status: "waiting_approval",
       priority: "medium",
       confidence: 0.79,
       latestUpdate:
@@ -1210,7 +1216,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Complete API error logging pass",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "medium",
       confidence: 0.8,
       assigneeId: "harry",
@@ -1228,7 +1234,7 @@ boards.push({
           userName: "Harry Lewis",
           timestamp: "2026-03-18T18:42:00.000Z",
           content:
-            "I?셶e added structured error logging around the submission handler and confirmed the missing cases are covered.",
+            "I've added structured error logging around the submission handler and confirmed the missing cases are covered.",
           highlights: ["structured error logging"],
         },
       ],
@@ -1249,7 +1255,7 @@ boards.push({
       boardId: "seg-group-project",
       title: "Collect open questions from standup into one owner list",
       type: "idea",
-      status: "detected",
+      status: "waiting_approval",
       priority: "low",
       confidence: 0.68,
       latestUpdate:
@@ -1286,6 +1292,8 @@ boards.push({
   context: {
     projectOverview:
       "Student engineering project focused on shipping a working system while still meeting supervisor expectations for evaluation and documentation quality.",
+    contextSummary: null,
+    contextSummaryUpdatedAt: null,
     goals: [
       {
         id: "seg-goal-1",
@@ -1426,7 +1434,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Turn evaluation comments into a writing checklist",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "high",
       confidence: 0.87,
       assigneeId: "leo",
@@ -1476,7 +1484,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Approve final experiment set before overnight runs",
       type: "decision",
-      status: "waiting",
+      status: "waiting_approval",
       priority: "high",
       confidence: 0.9,
       latestUpdate:
@@ -1523,7 +1531,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Draft submission-day runbook for packaging files",
       type: "deadline",
-      status: "detected",
+      status: "waiting_approval",
       priority: "medium",
       confidence: 0.76,
       latestUpdate:
@@ -1560,7 +1568,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Summarize drift in the validation metrics",
       type: "bug",
-      status: "in_execution",
+      status: "executed",
       priority: "medium",
       confidence: 0.72,
       assigneeId: "maya",
@@ -1600,7 +1608,7 @@ boards.push({
       boardId: "data-science-coursework",
       title: "Complete appendix figure captions",
       type: "task",
-      status: "in_execution",
+      status: "executed",
       priority: "low",
       confidence: 0.78,
       assigneeId: "leo",
@@ -1618,7 +1626,7 @@ boards.push({
           userName: "Leo Martins",
           timestamp: "2026-03-19T15:02:00.000Z",
           content:
-            "I?셶e finished the appendix captions and aligned them with the figure numbering in the main text.",
+            "I've finished the appendix captions and aligned them with the figure numbering in the main text.",
           highlights: ["finished the appendix captions"],
         },
       ],
@@ -1638,6 +1646,8 @@ boards.push({
   context: {
     projectOverview:
       "Coursework server coordinating experiments, report writing, and deadline-sensitive packaging for a data science submission.",
+    contextSummary: null,
+    contextSummaryUpdatedAt: null,
     goals: [
       {
         id: "ds-goal-1",
@@ -1723,14 +1733,15 @@ export const getBoardStats = (board: Board): BoardStats =>
       accumulator.aiSuggestionsPending += task.nextMoves.length;
 
       switch (task.status) {
-        case "detected":
-          accumulator.detected += 1;
-          break;
-        case "waiting":
+        case "waiting_approval":
+          accumulator.waitingApproval += 1;
           accumulator.waitingForApproval += 1;
           break;
-        case "in_execution":
-          accumulator.inExecution += 1;
+        case "executed":
+          accumulator.executed += 1;
+          break;
+        case "dismissed":
+          accumulator.dismissed += 1;
           break;
       }
 
@@ -1738,9 +1749,10 @@ export const getBoardStats = (board: Board): BoardStats =>
     },
     {
       totalTasks: 0,
-      detected: 0,
+      waitingApproval: 0,
+      executed: 0,
+      dismissed: 0,
       waitingForApproval: 0,
-      inExecution: 0,
       aiSuggestionsPending: 0,
     }
   );
@@ -1752,9 +1764,9 @@ export const getTasksByStatus = (board: Board) =>
       return accumulator;
     },
     {
-      detected: [],
-      waiting: [],
-      in_execution: [],
+      waiting_approval: [],
+      executed: [],
+      dismissed: [],
     }
   );
 
@@ -1767,7 +1779,7 @@ export const hasWaitingApproval = (board: Board) =>
   getBoardStats(board).waitingForApproval > 0;
 
 export const hasInExecution = (board: Board) =>
-  getBoardStats(board).inExecution > 0;
+  getBoardStats(board).executed > 0;
 
 export const getTaskTypeCount = (
   board: Board,
@@ -1779,6 +1791,13 @@ export const getTaskTypeCount = (
       task.type === taskType &&
       (taskPriority ? task.priority === taskPriority : true)
   ).length;
+
+
+
+
+
+
+
 
 
 

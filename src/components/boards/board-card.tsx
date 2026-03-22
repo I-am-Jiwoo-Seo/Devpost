@@ -3,7 +3,7 @@ import { ArrowRight, CircleAlert, Clock3, Plus, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { getBoardStats, getSelectedChannels, isBoardActive } from "@/lib/mock-data";
+import { getBoardStats, getSelectedChannels, isBoardActive } from "@/lib/board-selectors";
 import { Board, BoardStats } from "@/lib/types";
 import { cn, formatRelativeTime } from "@/lib/utils";
 
@@ -46,25 +46,25 @@ function AvatarStack({ board }: { board: Board }) {
 function WorkspaceSignalBar({ stats }: { stats: BoardStats }) {
   const segments = [
     {
-      key: "detected",
-      shortLabel: "detected",
-      value: stats.detected,
-      tone: "bg-slate-400/90",
-      pillTone: "bg-slate-100 text-slate-700",
-    },
-    {
-      key: "waiting",
-      shortLabel: "waiting",
-      value: stats.waitingForApproval,
+      key: "waiting_approval",
+      shortLabel: "review",
+      value: stats.waitingApproval,
       tone: "bg-amber-300/90",
       pillTone: "bg-amber-50 text-amber-700",
     },
     {
-      key: "execution",
-      shortLabel: "execution",
-      value: stats.inExecution,
+      key: "executed",
+      shortLabel: "executed",
+      value: stats.executed,
       tone: "bg-indigo-400/90",
       pillTone: "bg-indigo-50 text-indigo-700",
+    },
+    {
+      key: "dismissed",
+      shortLabel: "dismissed",
+      value: stats.dismissed,
+      tone: "bg-slate-400/90",
+      pillTone: "bg-slate-100 text-slate-700",
     },
   ];
 
@@ -104,26 +104,26 @@ function WorkspaceSignalBar({ stats }: { stats: BoardStats }) {
 
 function getAiActivityLine(board: Board, stats: BoardStats) {
   if (board.id === "ai-encode-hackathon") {
-    return "AI recently surfaced approval pressure across sponsor and delivery threads.";
+    return "AI is surfacing review-ready work that can now be executed or dismissed from the task drawer.";
   }
 
   if (board.id === "seg-group-project") {
-    return "AI is tracking delivery blockers and supervisor-driven approval signals across the workspace.";
+    return "AI is tracking execution-ready work and dismissed backlog items across the workspace.";
   }
 
-  if (stats.waitingForApproval > 0) {
-    return `AI detected ${stats.waitingForApproval} approval signal${stats.waitingForApproval === 1 ? "" : "s"} that still need a decision.`;
+  if (stats.waitingApproval > 0) {
+    return `AI prepared ${stats.waitingApproval} review item${stats.waitingApproval === 1 ? "" : "s"} waiting for a drawer decision.`;
   }
 
-  if (stats.inExecution > 0) {
-    return `AI is tracking ${stats.inExecution} active execution signal${stats.inExecution === 1 ? "" : "s"} across linked channels.`;
+  if (stats.executed > 0) {
+    return `AI has ${stats.executed} executed item${stats.executed === 1 ? "" : "s"} with persisted outputs in the workspace.`;
   }
 
-  return `AI detected ${stats.detected} workflow signal${stats.detected === 1 ? "" : "s"} in the latest workspace activity.`;
+  return `AI has archived ${stats.dismissed} dismissed item${stats.dismissed === 1 ? "" : "s"} without deleting the history.`;
 }
 
 function getInsightTone(insight: string): InsightTone {
-  const actionableKeywords = ["approval", "decision", "needs", "requires", "pending"];
+  const actionableKeywords = ["review", "decision", "waiting", "requires", "pending"];
   const normalizedInsight = insight.toLowerCase();
 
   return actionableKeywords.some((keyword) => normalizedInsight.includes(keyword))
@@ -199,7 +199,7 @@ export function BoardCard({ board }: BoardCardProps) {
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
               Workflow signals
             </p>
-            <p className="text-xs font-medium text-slate-400">{stats.totalTasks} tracked items</p>
+            <p className="text-xs font-medium text-slate-400">{stats.totalTasks} active items</p>
           </div>
           <WorkspaceSignalBar stats={stats} />
         </div>
@@ -241,5 +241,4 @@ export function CreateBoardCard({ onCreate }: CreateBoardCardProps) {
     </button>
   );
 }
-
 
